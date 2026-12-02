@@ -247,6 +247,13 @@
         </span>
       </div>
 
+      <div class="sessionwarn" role="note" style="margin-top:14px">
+        <b>Attention — données perdues à la fermeture :</b> tout ce que vous saisissez dans cette page (clients, factures, projets, abonnements, paiements) n'est conservé que le temps de la session, en mémoire dans votre navigateur. Rien n'est enregistré sur un serveur : à la fermeture de la page, les données saisies sont perdues. Téléchargez vos devis et factures importants avant de fermer.
+      </div>
+      <div class="sessionwarn" role="note" style="background:var(--accent-soft)">
+        Vos données sont stockées dans ce navigateur uniquement — les comptes clients multi-utilisateurs avec sauvegarde serveur ne sont pas encore ouverts.
+      </div>
+
       <nav class="tabs" role="tablist" aria-label="Sections">
         <button class="tab" role="tab" aria-selected="true" data-tab="corp">The Fame Corporation</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="monthly">Abonnements &amp; paiements mensuels</button>
@@ -487,9 +494,6 @@
 
       <!-- ============ DASHBOARD ============ -->
       <section class="panel" id="panel-dash">
-        <div class="sessionwarn" role="note">
-          <b>Attention — données perdues à la fermeture :</b> tout ce que vous saisissez dans cette page (clients, factures, projets, abonnements, paiements) n'est conservé que le temps de la session, en mémoire dans votre navigateur. Rien n'est enregistré sur un serveur : à la fermeture de la page, les données saisies sont perdues. Téléchargez vos devis et factures importants avant de fermer.
-        </div>
         <div class="bizbar" id="bizBar">
           <span>Entreprise active :</span> <b id="bizNameDisplay">Aucune entreprise configurée</b>
           <span style="color:var(--muted)" id="bizMetaDisplay">Configurez le profil dans « Espace clients réels » — chaque entreprise cliente aura son propre espace isolé.</span>
@@ -642,7 +646,7 @@
       <!-- ============ OMEGA ============ -->
       <section class="panel" id="panel-omega">
         <h2 class="ptitle">OMEGA AI — le cœur de Fame Software</h2>
-        <p class="lede">Business Ultimum passe par OMEGA AI, le cœur maître qui relie les 6 applications de Fame Software (OMEGA AI, Relay, MarketPulse, Business Ultimum, Bunkers OS, WB1). Posez une question sur vos affaires : l'assistant interroge d'abord la passerelle OMEGA AI, qui répond maintenant en direct via le nouveau serveur Cloudflare ; si elle ne répond pas, il répond localement à partir des seules données réelles que vous avez saisies dans cette page — aucune donnée simulée.</p>
+        <p class="lede">Business Ultimum passe par OMEGA AI, le cœur maître qui relie les 6 applications de Fame Software (OMEGA AI, Relay, MarketPulse, Business Ultimum, Bunkers OS, WB1). Posez une question sur vos affaires : l'assistant interroge d'abord le serveur Cloudflare d'OMEGA AI, qui répond en direct ; s'il ne répond pas, l'assistant répond localement à partir des seules données réelles que vous avez saisies dans cette page — aucune donnée simulée.</p>
 
         <div class="grid2">
           <div class="card">
@@ -665,7 +669,7 @@
 
           <div class="card statusbox">
             <h2>État de la connexion OMEGA AI</h2>
-            <div class="row"><span>Passerelle</span><span class="mono">fame-server.thastevefame.workers.dev</span></div>
+            <div class="row"><span>Serveur Cloudflare</span><span class="mono">fame-server.thastevefame.workers.dev</span></div>
             <div class="row"><span>Joignabilité</span><b id="stReach">Non testée</b></div>
             <div class="row"><span>Endpoint « ask »</span><b id="stAsk">Non testé</b></div>
             <div class="row"><span>Mode actif</span><b id="stMode">Local (données réelles saisies)</b></div>
@@ -673,7 +677,7 @@
             <div class="btnrow">
               <button class="btn secondary small" type="button" id="retestBtn">Retester la connexion</button>
             </div>
-            <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0" id="stGatewayNote" role="status" aria-live="polite">Statut de la passerelle : <b>non testé pour l'instant</b>. Il sera vérifié depuis votre appareil à la première ouverture de cet onglet (résultat gardé 5 minutes, boutons pour retester). En attendant un test, l'assistant fonctionne en mode local à partir de vos données réelles saisies.</p>
+            <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0" id="stGatewayNote" role="status" aria-live="polite">Statut du serveur Cloudflare : <b>non testé pour l'instant</b>. Il sera vérifié depuis votre appareil à la première ouverture de cet onglet (résultat gardé 5 minutes, boutons pour retester). En attendant un test, l'assistant fonctionne en mode local à partir de vos données réelles saisies.</p>
           </div>
         </div>
       </section>
@@ -735,7 +739,7 @@
               <li><span class="mark todo">!</span><span><b>Comptes et connexion par entreprise</b> — cette page n'a pas de serveur : pas d'identifiant, pas de mot de passe, pas d'espace permanent par client.</span></li>
               <li><span class="mark todo">!</span><span><b>Base de données isolée et sauvegardée</b> — ici, les données vivent le temps de la session seulement et disparaissent à la fermeture. Un client réel a besoin qu'elles persistent, séparées par entreprise.</span></li>
               <li><span class="mark todo">!</span><span><b>Encaissement intégré</b> — le paiement reste manuel (document + coordonnées). Un lien de paiement branché demande un processeur configuré côté serveur.</span></li>
-              <li><span class="mark ok">✓</span><span><b>Passerelle OMEGA AI sur le nouveau serveur Cloudflare</b> — l'assistant répond maintenant en direct via fame-server.thastevefame.workers.dev (endpoint « ask », voir onglet OMEGA AI) ; le mode local reste le secours si le serveur ne répond pas.</span></li>
+              <li><span class="mark ok">✓</span><span><b>OMEGA AI sur le serveur Cloudflare</b> — l'assistant répond maintenant en direct via fame-server.thastevefame.workers.dev (endpoint « ask », voir onglet OMEGA AI) ; le mode local reste le secours si le serveur ne répond pas.</span></li>
             </ul>
             <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0">En résumé : l'expérience, les calculs et le parcours client sont prêts et testables ici. L'hébergement des comptes et des données de chaque entreprise est l'étape serveur à construire avant d'inscrire de vrais clients payants.</p>
           </div>
@@ -760,8 +764,8 @@
           <div class="card">
             <h2>Les seules communications réseau</h2>
             <ul class="checklist">
-              <li><span class="mark todo">!</span><span><b>Test de la passerelle OMEGA AI</b> — la page contacte fame-server.thastevefame.workers.dev pour vérifier si elle répond. Ce test ne contient aucune de vos données d'affaires.</span></li>
-              <li><span class="mark todo">!</span><span><b>Questions à l'assistant OMEGA AI</b> — quand vous posez une question dans l'onglet OMEGA AI, le texte de cette question est envoyé à l'endpoint « ask » de la passerelle. Vos clients, factures et montants ne sont pas joints à l'envoi. Si la passerelle ne répond pas, la réponse est calculée localement, sans aucun envoi de vos données.</span></li>
+              <li><span class="mark todo">!</span><span><b>Test du serveur Cloudflare (OMEGA AI)</b> — la page contacte fame-server.thastevefame.workers.dev pour vérifier s'il répond. Ce test ne contient aucune de vos données d'affaires.</span></li>
+              <li><span class="mark todo">!</span><span><b>Questions à l'assistant OMEGA AI</b> — quand vous posez une question dans l'onglet OMEGA AI, le texte de cette question est envoyé à l'endpoint « ask » du serveur Cloudflare. Vos clients, factures et montants ne sont pas joints à l'envoi. Si le serveur Cloudflare ne répond pas, la réponse est calculée localement, sans aucun envoi de vos données.</span></li>
               <li><span class="mark ok">✓</span><span><b>Montants affichés d'office</b> — seuls deux chiffres sont inscrits dans la page avant toute saisie : les encaissements R3R Production déclarés par Steve, 72,80 € (novembre 2026) et 29,24 € (décembre 2026). Tout le reste démarre à zéro et ne vient que de vos saisies.</span></li>
             </ul>
             <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0">Conséquence pratique : tant qu'aucun serveur de production n'est branché, personne d'autre que vous ne peut voir ce que vous saisissez ici — mais rien n'est sauvegardé non plus. La persistance des données, avec des comptes séparés par entreprise, est l'étape serveur décrite dans « Espace clients réels ».</p>
@@ -1301,8 +1305,9 @@ $("dlQuote").addEventListener("click",function(){
 $("mailQuote").addEventListener("click",function(){
   var d = quoteData();
   var client = state.clients.find(function(c){return c.name===d.client;});
+  if(!client || !client.email){ toast("Ajoutez un courriel au client avant d'envoyer"); return; }
   var body = "Bonjour,\n\nVoici votre "+d.type.toLowerCase()+" "+d.number+" d'un total de "+fmt.format(d.total)+".\n\n"+d.notes+"\n\nMerci,\nBusiness Ultimum";
-  window.location.href = "mailto:"+(client&&client.email?encodeURIComponent(client.email):"")+"?subject="+encodeURIComponent(d.type+" "+d.number+" — Business Ultimum")+"&body="+encodeURIComponent(body);
+  window.location.href = "mailto:"+encodeURIComponent(client.email)+"?subject="+encodeURIComponent(d.type+" "+d.number+" — Business Ultimum")+"&body="+encodeURIComponent(body);
 });
 $("saveQuote").addEventListener("click",function(){
   var d = quoteData();
@@ -1332,51 +1337,57 @@ function setGatewayNote(kind, at){
   var el = $("stGatewayNote"); if(!el) return;
   var when = at ? new Date(at).toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "";
   if(kind==="testing"){
-    el.innerHTML = "Statut de la passerelle : <b>test en cours…</b> Vérification depuis votre appareil en ce moment. En attendant le résultat, l'assistant reste en mode local.";
+    el.innerHTML = "Statut du serveur Cloudflare : <b>test en cours…</b> Vérification depuis votre appareil en ce moment (GET /api/health). En attendant le résultat, l'assistant reste en mode local.";
   } else if(kind==="ok"){
-    el.innerHTML = "Statut de la passerelle : <b>joignable</b> — dernière vérification à "+esc(when)+" depuis votre appareil (résultat gardé 5 minutes, boutons pour retester). Le serveur répond ; l'endpoint « ask » est évalué séparément à chaque question.";
+    el.innerHTML = "Statut du serveur Cloudflare : <b>joignable</b> — dernière vérification à "+esc(when)+" depuis votre appareil (résultat gardé 5 minutes, boutons pour retester). Le serveur a répondu OK à /api/health ; l'endpoint « ask » est évalué séparément à chaque question.";
   } else if(kind==="bad"){
-    el.innerHTML = "Statut de la passerelle : <b>injoignable</b> — dernière vérification à "+esc(when)+" depuis votre appareil (résultat gardé 5 minutes, boutons pour retester). Tant qu'elle reste injoignable, l'assistant fonctionne en mode local et vous le dit.";
+    el.innerHTML = "Statut du serveur Cloudflare : <b>injoignable</b> — dernière vérification à "+esc(when)+" depuis votre appareil (résultat gardé 5 minutes, boutons pour retester). Tant qu'il reste injoignable, l'assistant fonctionne en mode local et vous le dit.";
   }
 }
 function testGateway(force){
   /* Résultat mis en cache 5 minutes : une réouverture de l'onglet OMEGA AI
      dans ce délai réutilise le dernier test, sans nouvel appel réseau.
-     Les boutons « Tester » / « Retester » forcent un nouveau test. */
+     Les boutons « Tester » / « Retester » forcent un nouveau test.
+     Le test est un vrai GET /api/health : « joignable » seulement si le
+     serveur répond HTTP 200 avec un corps JSON { status: "ok" }. */
   if(!force && gatewayTestCache.at && (Date.now()-gatewayTestCache.at) < GATEWAY_CACHE_MS){
     if(gatewayTestCache.reachOk){
-      $("stReach").textContent = "Joignable (le serveur répond)";
-      setConn("ok","OMEGA AI · passerelle joignable");
+      $("stReach").textContent = "Joignable — le serveur répond OK (/api/health)";
+      setConn("ok","Serveur joignable — réponses en direct");
       setGatewayNote("ok", gatewayTestCache.at);
       return Promise.resolve();
     }
     $("stReach").textContent = "Injoignable depuis cet appareil";
-    setConn("bad","OMEGA AI · passerelle injoignable — mode local");
+    setConn("bad","Serveur injoignable — mode local");
     setGatewayNote("bad", gatewayTestCache.at);
     return Promise.reject(new Error("unreachable"));
   }
-  setConn("", "OMEGA AI · test en cours…");
+  setConn("", "Serveur Cloudflare · test en cours…");
   $("stReach").textContent = "Test en cours…";
   setGatewayNote("testing");
-  return fetchTimeout(GATEWAY+"/", {method:"GET", mode:"no-cors"}, 7000).then(function(r){
+  return fetchTimeout(GATEWAY+"/api/health", {method:"GET"}, 7000).then(function(r){
+    if(!r.ok) throw new Error("http "+r.status);
+    return r.json();
+  }).then(function(data){
+    if(!data || data.status !== "ok") throw new Error("health not ok");
     reachOk = true;
     gatewayTestCache = { at:Date.now(), reachOk:true };
-    $("stReach").textContent = "Joignable (le serveur répond)";
-    setConn("ok","OMEGA AI · passerelle joignable");
+    $("stReach").textContent = "Joignable — le serveur répond OK (/api/health)";
+    setConn("ok","Serveur joignable — réponses en direct");
     setGatewayNote("ok", gatewayTestCache.at);
-    return r;
+    return data;
   }).catch(function(){
     reachOk = false;
     gatewayTestCache = { at:Date.now(), reachOk:false };
     $("stReach").textContent = "Injoignable depuis cet appareil";
-    setConn("bad","OMEGA AI · passerelle injoignable — mode local");
+    setConn("bad","Serveur injoignable — mode local");
     setGatewayNote("bad", gatewayTestCache.at);
     throw new Error("unreachable");
   });
 }
 function tryAsk(question){
-  /* Tente l'endpoint ask de la passerelle; en cas d'échec, retourne null. */
-  return fetchTimeout(GATEWAY+"/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({prompt:question})}, 8000)
+  /* Tente l'endpoint ask du serveur Cloudflare; en cas d'échec, retourne null. */
+  return fetchTimeout(GATEWAY+"/api/omega/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({prompt:question})}, 8000)
     .then(function(r){
       if(!r.ok) throw new Error("http "+r.status);
       return r.text();
@@ -1477,13 +1488,13 @@ function askOmega(question){
     if(remote){
       askWorks = true;
       $("stAsk").textContent = "Répond ✓";
-      $("stMode").textContent = "Passerelle OMEGA AI";
-      setConn("ok","OMEGA AI · connecté");
-      addMsg(remote,"omega","Réponse de la passerelle OMEGA AI");
+      $("stMode").textContent = "En direct (serveur Cloudflare)";
+      setConn("ok","Serveur joignable — réponses en direct");
+      addMsg(remote,"omega","Réponse du serveur Cloudflare (OMEGA AI)");
     } else {
-      $("stAsk").textContent = "Refusé / format inconnu";
+      $("stAsk").textContent = "Sans réponse pour cette question";
       $("stMode").textContent = "Local (données réelles saisies)";
-      addMsg(localAnswer(question),"omega","Passerelle OMEGA AI sans réponse — réponse locale, calculée depuis vos données réelles saisies");
+      addMsg(localAnswer(question),"omega","Mode local — le serveur n'a pas répondu à cette question, réponse calculée depuis vos données saisies");
     }
   });
 }
@@ -1525,7 +1536,7 @@ $("bizForm").addEventListener("submit",function(e){
 /* ---------- Init ---------- */
 /* Démarrage léger : seuls le tableau de bord et le formulaire de devis sont
    rendus tout de suite. Clients et Projets se rendent à la première ouverture
-   de leur onglet, et la passerelle n'est testée qu'à la première ouverture
+   de leur onglet, et le serveur Cloudflare n'est testé qu'à la première ouverture
    de l'onglet OMEGA AI (ou via les boutons Tester / Retester). */
 $("mMonth").value = curMonthKey();
 if($("rDate")) $("rDate").value = now.toISOString().slice(0,10);
