@@ -1,0 +1,1536 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Business Ultimum</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#F3F5F4; --surface:#FFFFFF; --surface2:#EAF0EC; --ink:#12211B; --muted:#57685F;
+        --line:#D8E0DA; --accent:#0B6B4F; --accent-soft:#E2F0E9; --gold:#A87C14; --gold-soft:#F7EDD2;
+        --danger:#B3372C; --danger-soft:#F9E4E1; --warn:#9A6A00; --warn-soft:#F7EDD2;
+        --shadow:0 1px 2px rgba(18,33,27,.06),0 8px 24px rgba(18,33,27,.06);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0C1310; --surface:#151F1A; --surface2:#1C2922; --ink:#E9F0EB; --muted:#9DB0A5;
+          --line:#27382F; --accent:#3ECF9B; --accent-soft:#14352A; --gold:#D9A93B; --gold-soft:#33290F;
+          --danger:#E0685C; --danger-soft:#3A1D19; --warn:#D9A93B; --warn-soft:#33290F;
+          --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      html{ -webkit-text-size-adjust:100%; }
+      body{ margin:0; background:var(--bg); color:var(--ink);
+        font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; font-size:16px; line-height:1.5; }
+      .mono{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+      a{ color:var(--accent); }
+      button{ font:inherit; cursor:pointer; }
+      :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+
+      .wrap{ max-width:1180px; margin:0 auto; padding:0 16px 64px; }
+
+      /* Status strip */
+      .strip{ display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between;
+        padding:14px 0 10px; border-bottom:1px solid var(--line); }
+      .strip .date{ color:var(--muted); font-size:.9rem; }
+      .conn{ display:inline-flex; align-items:center; gap:8px; font-size:.9rem; font-weight:600;
+        background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:6px 14px; min-height:36px; }
+      .dot{ width:10px; height:10px; border-radius:50%; background:var(--warn); flex:none; }
+      .dot.ok{ background:var(--accent); } .dot.bad{ background:var(--danger); }
+      .conn button{ background:none; border:none; color:var(--accent); font-weight:700; padding:4px 2px; min-height:36px; }
+
+      /* Tabs */
+      nav.tabs{ display:flex; gap:6px; flex-wrap:wrap; padding:16px 0 4px; position:sticky; top:0; background:var(--bg); z-index:5; }
+      .tab{ border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:10px;
+        padding:9px 16px; font-weight:600; min-height:44px; }
+      .tab[aria-selected="true"]{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+      @media (prefers-color-scheme: dark){ .tab[aria-selected="true"]{ background:var(--accent); color:#08130E; border-color:var(--accent); } }
+
+      section.panel{ display:none; padding-top:18px; }
+      section.panel.active{ display:block; }
+      h1{ font-size:1.65rem; line-height:1.15; margin:6px 0 4px; font-weight:800; letter-spacing:-.01em; }
+      h2{ font-size:1.15rem; margin:0 0 10px; font-weight:700; }
+      h2.ptitle{ font-size:1.65rem; line-height:1.15; margin:6px 0 4px; font-weight:800; letter-spacing:-.01em; }
+      .sessionwarn{ background:var(--warn-soft); border:1px solid var(--line); border-radius:12px;
+        padding:12px 16px; margin-bottom:14px; font-size:.95rem; }
+      .startzero{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between;
+        background:var(--accent-soft); border:1px solid var(--line); border-radius:12px;
+        padding:12px 16px; margin-bottom:14px; font-size:.98rem; font-weight:600; }
+      .sessionwarn b{ color:var(--warn); }
+      .lede{ color:var(--muted); margin:0 0 18px; max-width:62ch; }
+      .demo-note{ display:inline-block; font-size:.8rem; font-weight:600; color:var(--warn);
+        background:var(--warn-soft); border-radius:6px; padding:3px 9px; margin-bottom:12px; }
+
+      /* KPI cards */
+      .kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+      @media (max-width:900px){ .kpis{ grid-template-columns:repeat(2,1fr); } }
+      @media (max-width:460px){ .kpis{ grid-template-columns:1fr; } }
+      .kpi{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:var(--shadow); }
+      .kpi .label{ font-size:.82rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+      .kpi .value{ font-size:1.9rem; font-weight:800; margin:4px 0 2px; }
+      .kpi .sub{ font-size:.88rem; color:var(--muted); }
+      .kpi .sub strong{ color:var(--accent); } .kpi .sub .bad{ color:var(--danger); font-weight:700; }
+
+      .grid2{ display:grid; grid-template-columns:1.6fr 1fr; gap:14px; margin-top:14px; }
+      @media (max-width:900px){ .grid2{ grid-template-columns:1fr; } }
+      .card{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:var(--shadow); }
+      .card + .card{ margin-top:0; }
+
+      /* Invoice rows */
+      .inv{ display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); }
+      .inv:last-child{ border-bottom:none; }
+      .inv .who{ font-weight:600; } .inv .meta{ color:var(--muted); font-size:.86rem; }
+      .inv .amt{ text-align:right; font-weight:700; white-space:nowrap; }
+      .pill{ display:inline-block; font-size:.75rem; font-weight:700; border-radius:999px; padding:2px 9px; margin-top:2px; }
+      .pill.paid{ background:var(--accent-soft); color:var(--accent); }
+      .pill.wait{ background:var(--gold-soft); color:var(--warn); }
+      .pill.late{ background:var(--danger-soft); color:var(--danger); }
+
+      .act{ display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:.94rem; }
+      .act:last-child{ border-bottom:none; }
+      .act .when{ color:var(--muted); white-space:nowrap; font-size:.84rem; padding-top:2px; }
+
+      /* Forms */
+      label{ display:block; font-size:.86rem; font-weight:600; margin:0 0 5px; }
+      input, select, textarea{ width:100%; font:inherit; color:var(--ink); background:var(--surface);
+        border:1px solid var(--line); border-radius:9px; padding:9px 11px; }
+      textarea{ min-height:84px; resize:vertical; }
+      .formgrid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      @media (max-width:640px){ .formgrid{ grid-template-columns:1fr; } }
+      .field{ margin-bottom:12px; }
+      .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:10px;
+        padding:10px 18px; font-weight:700; border:1px solid var(--accent); background:var(--accent); color:#fff; min-height:44px; }
+      @media (prefers-color-scheme: dark){ .btn{ color:#08130E; } }
+      .btn.secondary{ background:transparent; color:var(--accent); }
+      .btn.ghost{ background:transparent; color:var(--ink); border-color:var(--line); }
+      .btn.small{ padding:6px 12px; min-height:38px; font-size:.9rem; }
+      .btnrow{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+
+      table{ width:100%; border-collapse:collapse; font-size:.95rem; }
+      th{ text-align:left; font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted);
+        padding:8px 8px; border-bottom:2px solid var(--line); }
+      td{ padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+      td.num, th.num{ text-align:right; font-variant-numeric:tabular-nums; }
+      .lineitem input{ padding:7px 9px; }
+      .iconbtn{ background:none; border:1px solid var(--line); border-radius:8px; width:38px; height:38px;
+        font-size:1.05rem; line-height:1; color:var(--danger); }
+      .totals{ margin-left:auto; max-width:340px; width:100%; margin-top:14px; }
+      .totals .row{ display:flex; justify-content:space-between; padding:5px 0; }
+      .totals .grand{ border-top:2px solid var(--ink); margin-top:6px; padding-top:10px; font-size:1.2rem; font-weight:800; }
+
+      /* Clients */
+      .clients{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+      @media (max-width:900px){ .clients{ grid-template-columns:repeat(2,1fr); } }
+      @media (max-width:560px){ .clients{ grid-template-columns:1fr; } }
+      .client{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:var(--shadow); }
+      .client h3{ margin:0 0 2px; font-size:1.02rem; }
+      .client .cmeta{ color:var(--muted); font-size:.88rem; }
+      .client .cstats{ display:flex; gap:16px; margin-top:10px; font-size:.9rem; }
+      .client .cstats b{ display:block; font-size:1.05rem; }
+
+      /* Projects */
+      .board{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+      @media (max-width:900px){ .board{ grid-template-columns:1fr; } }
+      .col{ background:var(--surface2); border-radius:14px; padding:14px; min-height:120px; }
+      .col h3{ margin:0 0 12px; font-size:.92rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+      .task{ background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:12px; margin-bottom:10px; }
+      .task .t{ font-weight:700; } .task .d{ color:var(--muted); font-size:.88rem; margin:2px 0 8px; }
+      .task .foot{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+      .task .who{ font-size:.84rem; color:var(--muted); }
+
+      /* OMEGA chat */
+      .chatlog{ display:flex; flex-direction:column; gap:10px; max-height:430px; overflow:auto; padding:4px 2px; }
+      .msg{ max-width:88%; padding:11px 14px; border-radius:13px; font-size:.95rem; white-space:pre-wrap; }
+      .msg.omega{ background:var(--accent-soft); align-self:flex-start; border-bottom-left-radius:4px; }
+      .msg.user{ background:var(--ink); color:var(--bg); align-self:flex-end; border-bottom-right-radius:4px; }
+      .msg .src{ display:block; margin-top:7px; font-size:.76rem; font-weight:700; opacity:.75; }
+      .quick{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+      .quick button{ border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:8px 14px; font-weight:600; min-height:40px; }
+      .chatbar{ display:flex; gap:8px; }
+      .chatbar input{ flex:1; }
+      .statusbox{ font-size:.92rem; }
+      .statusbox .row{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); }
+      .statusbox .row:last-child{ border-bottom:none; }
+      footer{ margin-top:36px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:.86rem; }
+      .toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px); opacity:0;
+        background:var(--ink); color:var(--bg); padding:11px 18px; border-radius:10px; font-weight:600;
+        transition:.25s; pointer-events:none; z-index:20; max-width:92vw; text-align:center; }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      .steps{ list-style:none; margin:0; padding:0; counter-reset:step; }
+      .steps li{ display:flex; gap:14px; padding:13px 0; border-bottom:1px solid var(--line); }
+      .steps li:last-child{ border-bottom:none; }
+      .steps .n{ width:32px; height:32px; flex:none; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.9rem; }
+      @media (prefers-color-scheme: dark){ .steps .n{ color:#08130E; } }
+      .steps b{ display:block; } .steps span{ color:var(--muted); font-size:.92rem; }
+      .checklist{ list-style:none; margin:0; padding:0; }
+      .checklist li{ display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:.94rem; }
+      .checklist li:last-child{ border-bottom:none; }
+      .checklist .mark{ flex:none; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:800; margin-top:1px; }
+      .mark.ok{ background:var(--accent-soft); color:var(--accent); } .mark.todo{ background:var(--warn-soft); color:var(--warn); }
+      .bizbar{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; background:var(--accent-soft); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:.94rem; }
+      .bizbar b{ font-size:1rem; }
+
+      /* Corporation / divisions */
+      .orgchart{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+      @media (max-width:700px){ .orgchart{ grid-template-columns:1fr; } }
+      .orgparent{ grid-column:1/-1; background:var(--ink); color:var(--bg); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); }
+      .orgparent .op-name{ font-size:1.25rem; font-weight:800; }
+      .orgparent .op-sub{ opacity:.8; font-size:.92rem; }
+      .orgdiv{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); }
+      .orgdiv h3{ margin:0 0 4px; font-size:1.08rem; }
+      .orgdiv p{ margin:0; color:var(--muted); font-size:.92rem; }
+      .divtag{ display:inline-block; font-size:.74rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+        border-radius:999px; padding:2px 10px; margin-bottom:8px; }
+      .divtag.fs{ background:var(--accent-soft); color:var(--accent); }
+      .divtag.r3r{ background:var(--gold-soft); color:var(--gold); }
+      .divtag.corp{ background:var(--surface2); color:var(--muted); }
+      .divstats{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+      @media (max-width:900px){ .divstats{ grid-template-columns:1fr; } }
+      .divstat{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:var(--shadow); }
+      .divstat h3{ margin:0 0 10px; font-size:1rem; }
+      .divstat .row{ display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); font-size:.94rem; }
+      .divstat .row:last-child{ border-bottom:none; }
+      .divstat .row span{ color:var(--muted); }
+      .divstat .row b{ font-variant-numeric:tabular-nums; }
+      .applist{ list-style:none; margin:0; padding:0; }
+      .applist li{ display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:.94rem; }
+      .applist li:last-child{ border-bottom:none; }
+      .applist .an{ font-weight:700; white-space:nowrap; }
+      .applist .ar{ color:var(--muted); text-align:right; }
+      .pill.div{ margin-left:8px; }
+      .pill.div-fs{ background:var(--accent-soft); color:var(--accent); }
+      .pill.div-r3r{ background:var(--gold-soft); color:var(--gold); }
+      .pill.div-corp{ background:var(--surface2); color:var(--muted); }
+
+      /* Mensuel : abonnements & paiements */
+      .monthbar{ display:flex; flex-wrap:wrap; gap:10px 16px; align-items:end; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 18px; box-shadow:var(--shadow); margin-bottom:14px; }
+      .monthbar .field{ margin-bottom:0; min-width:210px; }
+      .monthbar .mlabel{ font-size:1.05rem; font-weight:800; }
+      .monthbar .msub{ color:var(--muted); font-size:.9rem; }
+      .entryrow{ display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); }
+      .entryrow:last-child{ border-bottom:none; }
+      .entryrow .who{ font-weight:600; } .entryrow .meta{ color:var(--muted); font-size:.86rem; }
+      .entryrow .side{ text-align:right; flex:none; }
+      .entryrow .amt{ font-weight:700; white-space:nowrap; }
+      .entryrow .ops{ display:flex; gap:6px; justify-content:flex-end; margin-top:5px; flex-wrap:wrap; }
+      .minibtn{ border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:8px; padding:5px 10px; font-size:.82rem; font-weight:700; min-height:34px; }
+      .minibtn.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+      @media (prefers-color-scheme: dark){ .minibtn.on{ color:#08130E; } }
+      .minibtn.del{ color:var(--danger); }
+      .pill.sub-active{ background:var(--accent-soft); color:var(--accent); }
+      .pill.sub-late{ background:var(--danger-soft); color:var(--danger); }
+      .pill.sub-cancel{ background:var(--surface2); color:var(--muted); }
+      .pill.pay-done{ background:var(--accent-soft); color:var(--accent); }
+      .pill.pay-due{ background:var(--gold-soft); color:var(--warn); }
+
+      /* Meilleure note reçue (tests par les 5 IA) */
+      .bestscore{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:baseline; background:var(--gold-soft);
+        border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:14px; }
+      .bestscore .bs-label{ font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--gold); }
+      .bestscore .bs-value{ font-size:1.5rem; font-weight:800; line-height:1; }
+      .bestscore .bs-src{ color:var(--muted); font-size:.9rem; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="strip">
+        <span class="date" id="todayLine">—</span>
+        <span class="conn" id="connPill">
+          <span class="dot" id="connDot"></span>
+          <span id="connText">OMEGA AI · connexion non testée</span>
+          <button type="button" id="connTest">Tester</button>
+        </span>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab" role="tab" aria-selected="true" data-tab="corp">The Fame Corporation</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="monthly">Abonnements &amp; paiements mensuels</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="dash">Tableau de bord</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="quote">Devis &amp; factures</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="clients">Clients</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="projects">Projets</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="omega">OMEGA AI</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="onboard">Espace clients réels</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="privacy">Confidentialité</button>
+      </nav>
+
+      <!-- ============ THE FAME CORPORATION ============ -->
+      <section class="panel active" id="panel-corp">
+        <h1>The Fame Corporation — gestion centralisée</h1>
+        <p class="lede">Ce compte Business Ultimum est le compte de gestion de <b>The Fame Corporation</b>. Il gère ses deux divisions au même endroit : <b>Fame Software</b> (les 6 applications) et <b>R3R Production</b> (le label musical). Chaque client, projet, devis et facture est rattaché à une division — Business Ultimum consolide ensuite l'ensemble au niveau de la corporation. Réel uniquement : les compteurs ci-dessous ne comptent que ce qui est saisi dans ce compte.</p>
+
+        <div class="bestscore">
+          <span class="bs-label">Meilleure note reçue</span>
+          <span class="bs-value">9/10</span>
+          <span class="bs-src">Note individuelle la plus élevée reçue par Business Ultimum — testeur Performance, ronde R13 (tests des applications par les 5 IA). Elle dépasse l'ancienne meilleure note de 8,5/10 (Perplexity, ronde R8) : selon la règle « une note affichée ne baisse jamais », seule une note plus haute peut la remplacer. Ce n'est ni une moyenne ni une note globale de l'application.</span>
+        </div>
+
+        <div class="orgchart">
+          <div class="orgparent">
+            <div class="op-name">The Fame Corporation</div>
+            <div class="op-sub">Société mère · fondée en août 2017 par Steve Pronovost · gérée depuis ce compte Business Ultimum</div>
+          </div>
+          <div class="orgdiv">
+            <span class="divtag fs">Division logiciel</span>
+            <h3>Fame Software</h3>
+            <p>Les 6 applications de l'écosystème, reliées par OMEGA AI, le cœur maître. Business Ultimum en est l'outil de gestion d'affaires.</p>
+          </div>
+          <div class="orgdiv">
+            <span class="divtag r3r">Division musique</span>
+            <h3>R3R Production</h3>
+            <p>Le label musical de la corporation : ses artistes, leurs projets et leurs contrats se gèrent avec les mêmes clients, projets et factures, sous la division R3R Production.</p>
+          </div>
+        </div>
+
+        <div class="divstats">
+          <div class="divstat">
+            <span class="divtag corp">Consolidé</span>
+            <h3>The Fame Corporation</h3>
+            <div class="row"><span>Clients (2 divisions)</span><b class="mono" id="corpAllClients">0</b></div>
+            <div class="row"><span>Projets en cours</span><b class="mono" id="corpAllProjects">0</b></div>
+            <div class="row"><span>Facturé (saisi)</span><b class="mono" id="corpAllBilled">0,00 $</b></div>
+            <div class="row"><span>Encaissé</span><b class="mono" id="corpAllPaid">0,00 $</b></div>
+            <div class="row"><span>En attente / en retard</span><b class="mono" id="corpAllWait">0,00 $</b></div>
+            <div class="row"><span>MRR Fame Software (mois en cours)</span><b class="mono" id="corpAllMrr">0,00 $</b></div>
+            <div class="row"><span>Paiements R3R (mois en cours)</span><b class="mono" id="corpAllR3Month">0,00 $</b></div>
+          </div>
+          <div class="divstat">
+            <span class="divtag fs">Fame Software</span>
+            <h3>Division logiciel</h3>
+            <div class="row"><span>Clients</span><b class="mono" id="corpFsClients">0</b></div>
+            <div class="row"><span>Projets en cours</span><b class="mono" id="corpFsProjects">0</b></div>
+            <div class="row"><span>Facturé (saisi)</span><b class="mono" id="corpFsBilled">0,00 $</b></div>
+            <div class="row"><span>Encaissé</span><b class="mono" id="corpFsPaid">0,00 $</b></div>
+            <div class="row"><span>En attente / en retard</span><b class="mono" id="corpFsWait">0,00 $</b></div>
+            <div class="row"><span>Abonnements actifs (mois en cours)</span><b class="mono" id="corpFsSubs">0</b></div>
+            <div class="row"><span>MRR (mois en cours)</span><b class="mono" id="corpFsMrr">0,00 $</b></div>
+          </div>
+          <div class="divstat">
+            <span class="divtag r3r">R3R Production</span>
+            <h3>Division musique</h3>
+            <div class="row"><span>Clients</span><b class="mono" id="corpR3Clients">0</b></div>
+            <div class="row"><span>Projets en cours</span><b class="mono" id="corpR3Projects">0</b></div>
+            <div class="row"><span>Facturé (saisi)</span><b class="mono" id="corpR3Billed">0,00 $</b></div>
+            <div class="row"><span>Encaissé</span><b class="mono" id="corpR3Paid">0,00 $</b></div>
+            <div class="row"><span>En attente / en retard</span><b class="mono" id="corpR3Wait">0,00 $</b></div>
+            <div class="row"><span>Paiements saisis (mois en cours)</span><b class="mono" id="corpR3Count">0</b></div>
+            <div class="row"><span>Total à payer (mois en cours)</span><b class="mono" id="corpR3Month">0,00 $</b></div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>Fame Software — les 6 applications gérées</h2>
+            <ul class="applist">
+              <li><span class="an">OMEGA AI</span><span class="ar">Cœur maître qui relie les 6 applications</span></li>
+              <li><span class="an">Business Ultimum</span><span class="ar">Gestion d'affaires — ce compte, pour toute la corporation</span></li>
+              <li><span class="an">MarketPulse</span><span class="ar">Marchés et NDAX — ordres autorisés, retraits interdits</span></li>
+              <li><span class="an">Relay</span><span class="ar">Messagerie et communications unifiées</span></li>
+              <li><span class="an">Bunkers OS Zeta</span><span class="ar">Navigateur sécurisé, réponses via OMEGA AI</span></li>
+              <li><span class="an">WB1</span><span class="ar">Banque numérique sans but lucratif — ne détient aucun fonds : l'argent passe par PayPal</span></li>
+            </ul>
+            <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0">Business Ultimum supervise l'activité d'affaires de la division (clients, contrats, facturation). Le pilotage technique de chaque application reste dans son propre espace, coordonné par OMEGA AI.</p>
+          </div>
+          <div class="card">
+            <h2>R3R Production — les artistes du label</h2>
+            <ul class="applist">
+              <li><span class="an">Steve Fame</span><span class="ar">Artiste du label</span></li>
+              <li><span class="an">Fame Style</span><span class="ar">Artiste du label</span></li>
+              <li><span class="an">Chikas</span><span class="ar">Artiste du label</span></li>
+              <li><span class="an">El-Padré de la Cornus</span><span class="ar">Artiste du label</span></li>
+              <li><span class="an">King Cognac Bear</span><span class="ar">Artiste du label</span></li>
+            </ul>
+            <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0">Pour gérer le label : ajoutez chaque artiste, partenaire ou client du label dans Clients avec la division « R3R Production », créez ses projets (sorties, spectacles, contrats) dans Projets, et facturez sous la même division. Tout remonte ici, consolidé avec Fame Software.</p>
+            <div class="btnrow">
+              <button class="btn secondary small" type="button" data-goto="clients">Gérer les clients</button>
+              <button class="btn secondary small" type="button" data-goto="projects">Gérer les projets</button>
+              <button class="btn secondary small" type="button" data-goto="quote">Créer un document</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h2>Comment la gestion par division fonctionne</h2>
+          <ol class="steps">
+            <li><span class="n">1</span><div><b>Chaque saisie porte sa division</b><span>Le formulaire Clients, le formulaire Projets et le créateur de devis/factures demandent la division : Fame Software, R3R Production, ou The Fame Corporation pour ce qui est commun aux deux.</span></div></li>
+            <li><span class="n">2</span><div><b>Le tableau de bord reste global</b><span>Revenus, factures en retard et activité couvrent toute la corporation, avec la division affichée sur chaque facture.</span></div></li>
+            <li><span class="n">3</span><div><b>Cette page consolide</b><span>Les trois cartes ci-dessus séparent Fame Software et R3R Production, puis les additionnent au niveau de The Fame Corporation — uniquement à partir des données réelles saisies, rien d'inventé.</span></div></li>
+            <li><span class="n">4</span><div><b>Le mensuel a son onglet</b><span>Chaque mois : l'analyse des abonnements Fame Software (abonnés actifs, MRR, encaissé et en retard pour le mois) et le calcul des paiements R3R Production que vous rentrez manuellement (total à payer, payé, reste à payer, détail par artiste). Bouton « Abonnements &amp; paiements mensuels » ci-dessus.</span></div></li>
+          </ol>
+          <div class="btnrow">
+            <button class="btn" type="button" data-goto="monthly">Ouvrir le mensuel du mois</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ MENSUEL : ABONNEMENTS & PAIEMENTS ============ -->
+      <section class="panel" id="panel-monthly">
+        <h2 class="ptitle">Mensuel — abonnements Fame Software &amp; paiements R3R Production</h2>
+        <p class="lede">Le rendez-vous de chaque mois de The Fame Corporation. À gauche : l'analyse des abonnements de <b>Fame Software</b> pour le mois choisi. À droite : les paiements de <b>R3R Production</b>, calculés à partir de ce que vous rentrez manuellement. Tout démarre à zéro et ne compte que vos saisies réelles de la session.</p>
+
+        <div class="monthbar">
+          <div class="field">
+            <label for="mMonth">Mois analysé</label>
+            <input type="month" id="mMonth" />
+          </div>
+          <div>
+            <div class="mlabel" id="mMonthLabel">—</div>
+            <div class="msub">Changez de mois pour revoir l'analyse et les paiements de ce mois-là. Les abonnements annuels sont convertis en équivalent mensuel (montant ÷ 12).</div>
+          </div>
+        </div>
+
+        <div class="grid2" style="grid-template-columns:1fr 1fr">
+          <!-- ===== Fame Software : abonnements ===== -->
+          <div class="card">
+            <span class="divtag fs">Fame Software</span>
+            <h2>Analyse des abonnements du mois</h2>
+            <div class="divstat" style="border:none;box-shadow:none;padding:0">
+              <div class="row"><span>Abonnements actifs ce mois</span><b class="mono" id="subActive">0</b></div>
+              <div class="row"><span>MRR — revenu mensuel récurrent</span><b class="mono" id="subMrr">0,00 $</b></div>
+              <div class="row"><span>ARR estimé (MRR × 12)</span><b class="mono" id="subArr">0,00 $</b></div>
+              <div class="row"><span>Attendu ce mois</span><b class="mono" id="subDue">0,00 $</b></div>
+              <div class="row"><span>Encaissé ce mois (marqués payés)</span><b class="mono" id="subPaid">0,00 $</b></div>
+              <div class="row"><span>Reste à encaisser ce mois</span><b class="mono" id="subRest">0,00 $</b></div>
+              <div class="row"><span>En retard / annulés</span><b class="mono" id="subBad">0 / 0</b></div>
+            </div>
+
+            <h2 style="margin-top:18px">Répartition par application (MRR du mois)</h2>
+            <div id="subByApp"></div>
+
+            <h2 style="margin-top:18px">Abonnements enregistrés</h2>
+            <div id="subList"></div>
+
+            <h2 style="margin-top:18px">Ajouter un abonnement</h2>
+            <form id="subForm">
+              <div class="formgrid">
+                <div class="field"><label for="sName">Abonné (nom / entreprise) *</label><input id="sName" required placeholder="Nom de l'abonné réel" /></div>
+                <div class="field"><label for="sApp">Application</label>
+                  <select id="sApp">
+                    <option>OMEGA AI</option><option>Business Ultimum</option><option>MarketPulse</option>
+                    <option>Relay</option><option>Bunkers OS Zeta</option><option>WB1</option>
+                  </select></div>
+                <div class="field"><label for="sPlan">Formule</label><input id="sPlan" placeholder="Ex. : Pro, Équipe…" /></div>
+                <div class="field"><label for="sAmount">Montant ($) *</label><input id="sAmount" type="number" min="0" step="0.01" required /></div>
+                <div class="field"><label for="sCycle">Cycle de facturation</label>
+                  <select id="sCycle"><option value="monthly">Mensuel</option><option value="annual">Annuel</option></select></div>
+                <div class="field"><label for="sStatus">Statut</label>
+                  <select id="sStatus"><option value="active">Actif</option><option value="late">En retard</option><option value="cancelled">Annulé</option></select></div>
+                <div class="field"><label for="sStart">Début de l'abonnement</label><input id="sStart" type="date" /></div>
+              </div>
+              <button class="btn" type="submit">Ajouter l'abonnement</button>
+              <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Saisie manuelle, session en cours : aucun abonnement n'est importé automatiquement, faute de branchement serveur aux applications. Marquez chaque abonnement « payé » pour le mois analysé à mesure que les paiements rentrent.</p>
+            </form>
+          </div>
+
+          <!-- ===== R3R Production : paiements ===== -->
+          <div class="card">
+            <span class="divtag r3r">R3R Production</span>
+            <h2>Paiements du mois — calculés sur vos saisies</h2>
+            <div class="divstat" style="border:none;box-shadow:none;padding:0">
+              <div class="row"><span>Paiements saisis ce mois</span><b class="mono" id="r3Count">0</b></div>
+              <div class="row"><span>Total du mois ($ CA)</span><b class="mono" id="r3Total">0,00 $</b></div>
+              <div class="row"><span>Déjà payé / encaissé ($ CA)</span><b class="mono" id="r3Paid">0,00 $</b></div>
+              <div class="row"><span>Reste à payer ($ CA)</span><b class="mono" id="r3Rest">0,00 $</b></div>
+              <div id="r3EurRows"></div>
+            </div>
+            <p style="background:var(--gold-soft);border-radius:10px;padding:10px 12px;font-size:.9rem;margin:12px 0 0"><b>Montants réels déclarés par Steve (2 déc. 2026), déjà enregistrés comme paiements du mois :</b> 72,80 € encaissés en novembre 2026 et 29,24 € encaissés en décembre 2026 — l'argent de la corporation passe par PayPal. Ce sont les vrais chiffres du label, pas des exemples — ils apparaissent dans la liste des paiements de leur mois, en euros, séparés des totaux en dollars canadiens.</p>
+
+            <h2 style="margin-top:18px">Total par artiste / bénéficiaire (mois)</h2>
+            <div id="r3ByArtist"></div>
+
+            <h2 style="margin-top:18px">Total par type de paiement (mois)</h2>
+            <div id="r3ByType"></div>
+
+            <h2 style="margin-top:18px">Paiements du mois</h2>
+            <div id="r3List"></div>
+
+            <h2 style="margin-top:18px">Rentrer un paiement manuellement</h2>
+            <form id="r3Form">
+              <div class="formgrid">
+                <div class="field"><label for="rBenef">Artiste / bénéficiaire *</label>
+                  <select id="rBenef">
+                    <option>R3R Production</option><option>Steve Fame</option><option>Fame Style</option><option>Chikas</option>
+                    <option>El-Padré de la Cornus</option><option>King Cognac Bear</option><option>Autre bénéficiaire</option>
+                  </select></div>
+                <div class="field"><label for="rBenefOther">Si « Autre », précisez</label><input id="rBenefOther" placeholder="Nom du bénéficiaire" /></div>
+                <div class="field"><label for="rType">Type de paiement</label>
+                  <select id="rType">
+                    <option>Encaissements du label</option><option>Redevances (royalties)</option><option>Cachet de spectacle</option>
+                    <option>Session studio</option><option>Avance</option><option>Production / beatmaking</option><option>Autre</option>
+                  </select></div>
+                <div class="field"><label for="rAmount">Montant *</label><input id="rAmount" type="number" min="0" step="0.01" required /></div>
+                <div class="field"><label for="rCurrency">Devise</label>
+                  <select id="rCurrency"><option value="CAD">$ CA (CAD)</option><option value="EUR">€ (EUR)</option></select></div>
+                <div class="field"><label for="rDate">Date du paiement *</label><input id="rDate" type="date" required /></div>
+                <div class="field"><label for="rStatus">Statut</label>
+                  <select id="rStatus"><option value="due">À payer</option><option value="paid">Payé</option></select></div>
+                <div class="field" style="grid-column:1/-1"><label for="rNote">Note (titre, événement, référence…)</label><input id="rNote" /></div>
+              </div>
+              <button class="btn" type="submit">Ajouter le paiement au mois</button>
+              <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Calcul manuel assumé : Business Ultimum additionne ce que vous rentrez, mois par mois. Aucun paiement n'est exécuté ni envoyé par cette page — elle calcule et suit les montants.</p>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h2>Récapitulatif mois par mois</h2>
+          <p style="color:var(--muted);font-size:.92rem;margin:0 0 8px">Tous les mois pour lesquels quelque chose a été saisi ou un abonnement est actif — MRR Fame Software et total des paiements R3R Production côte à côte.</p>
+          <div id="monthRecap"></div>
+        </div>
+      </section>
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="panel" id="panel-dash">
+        <div class="sessionwarn" role="note">
+          <b>Attention — données perdues à la fermeture :</b> tout ce que vous saisissez dans cette page (clients, factures, projets, abonnements, paiements) n'est conservé que le temps de la session, en mémoire dans votre navigateur. Rien n'est enregistré sur un serveur : à la fermeture de la page, les données saisies sont perdues. Téléchargez vos devis et factures importants avant de fermer.
+        </div>
+        <div class="bizbar" id="bizBar">
+          <span>Entreprise active :</span> <b id="bizNameDisplay">Aucune entreprise configurée</b>
+          <span style="color:var(--muted)" id="bizMetaDisplay">Configurez le profil dans « Espace clients réels » — chaque entreprise cliente aura son propre espace isolé.</span>
+        </div>
+        <h2 class="ptitle" id="dashTitle">Vue d'ensemble — The Fame Corporation</h2>
+        <p class="lede">Revenus, factures et activité réels des deux divisions — Fame Software et R3R Production — consolidés pour The Fame Corporation. Aucune simulation, aucun chiffre d'exemple : si rien n'est saisi, les compteurs restent à zéro. Les indicateurs se recalculent automatiquement à chaque client, projet ou document ajouté, et le détail par division se trouve dans l'onglet « The Fame Corporation ».</p>
+
+        <div class="startzero" id="startZero" role="note">
+          <span>Vous démarrez à zéro — ajoutez votre premier client</span>
+          <button class="btn secondary small" type="button" data-goto="clients">Ajouter un client</button>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><div class="label">Encaissé (réel saisi)</div><div class="value mono" id="kpiPaid">—</div><div class="sub" id="kpiPaidSub">—</div></div>
+          <div class="kpi"><div class="label">En attente de paiement</div><div class="value mono" id="kpiWait">—</div><div class="sub" id="kpiWaitSub">—</div></div>
+          <div class="kpi"><div class="label">Factures en retard</div><div class="value mono" id="kpiLate">—</div><div class="sub" id="kpiLateSub">—</div></div>
+          <div class="kpi"><div class="label">Clients actifs</div><div class="value mono" id="kpiClients">—</div><div class="sub" id="kpiClientsSub">—</div></div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>Revenus mensuels — réel</h2>
+            <div id="chart"></div>
+            <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Calculé uniquement à partir de vos factures réelles marquées payées et ajoutées au tableau de bord (dollars canadiens, taxes incluses selon le montant saisi). Aucune série inventée.</p>
+          </div>
+          <div class="card">
+            <h2>À surveiller</h2>
+            <div id="watchList"></div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>Dernières factures</h2>
+            <div id="invoiceList"></div>
+          </div>
+          <div class="card">
+            <h2>Activité récente</h2>
+            <div id="activityList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ QUOTE ============ -->
+      <section class="panel" id="panel-quote">
+        <h2 class="ptitle">Créer un devis ou une facture</h2>
+        <p class="lede">Remplissez les lignes, les taxes se calculent toutes seules. Vous pouvez ensuite télécharger le document ou l'envoyer par courriel à votre client.</p>
+
+        <div class="card">
+          <div class="formgrid">
+            <div class="field"><label for="qClient">Client</label>
+              <select id="qClient"></select></div>
+            <div class="field"><label for="qType">Type de document</label>
+              <select id="qType"><option value="Devis">Devis</option><option value="Facture">Facture</option></select></div>
+            <div class="field"><label for="qDivision">Division (The Fame Corporation)</label>
+              <select id="qDivision">
+                <option value="fame-software">Fame Software</option>
+                <option value="r3r">R3R Production</option>
+                <option value="corporation">The Fame Corporation — commun</option>
+              </select></div>
+            <div class="field"><label for="qNumber">Numéro</label>
+              <input id="qNumber" class="mono" value="" placeholder="Ex. : 2026-001" /></div>
+            <div class="field"><label for="qTax">Régime de taxes</label>
+              <select id="qTax">
+                <option value="qc">TPS 5 % + TVQ 9,975 % (Québec)</option>
+                <option value="ca">TPS 5 % seulement</option>
+                <option value="tva">TVA 20 %</option>
+                <option value="none">Aucune taxe</option>
+              </select></div>
+          </div>
+
+          <table aria-label="Lignes du document">
+            <thead><tr><th>Description</th><th class="num" style="width:90px">Qté</th><th class="num" style="width:130px">Prix unit. ($)</th><th class="num" style="width:120px">Total</th><th style="width:48px"><span class="sr" style="position:absolute;left:-9999px">Retirer</span></th></tr></thead>
+            <tbody id="lineBody"></tbody>
+          </table>
+          <div class="btnrow">
+            <button class="btn secondary small" type="button" id="addLine">+ Ajouter une ligne</button>
+          </div>
+
+          <div class="totals">
+            <div class="row"><span>Sous-total</span><span class="mono" id="tSub">0,00 $</span></div>
+            <div class="row"><span id="tTax1Label">TPS (5 %)</span><span class="mono" id="tTax1">0,00 $</span></div>
+            <div class="row" id="tTax2Row"><span>TVQ (9,975 %)</span><span class="mono" id="tTax2">0,00 $</span></div>
+            <div class="row grand"><span>Total</span><span class="mono" id="tGrand">0,00 $</span></div>
+          </div>
+
+          <div class="field" style="margin-top:16px"><label for="qNotes">Notes (conditions, délais, remerciements…)</label>
+            <textarea id="qNotes" placeholder="Vos conditions réelles : délais, validité du devis, coordonnées de paiement…"></textarea></div>
+
+          <div class="btnrow">
+            <button class="btn" type="button" id="dlQuote">Télécharger le document</button>
+            <button class="btn secondary" type="button" id="mailQuote">Envoyer par courriel</button>
+            <button class="btn ghost" type="button" id="saveQuote">Ajouter au tableau de bord</button>
+          </div>
+          <p style="color:var(--muted);font-size:.86rem;margin:12px 0 0">Le paiement reste manuel : le document téléchargé est à transmettre à votre client avec vos coordonnées de paiement. Aucun encaissement automatique n'est branché.</p>
+        </div>
+      </section>
+
+      <!-- ============ CLIENTS ============ -->
+      <section class="panel" id="panel-clients">
+        <h2 class="ptitle">Clients</h2>
+        <p class="lede">Le carnet de clients réels de The Fame Corporation — clients de Fame Software et de R3R Production au même endroit, chacun rattaché à sa division. Il démarre vide : seuls les clients que vous ajoutez ci-dessous apparaissent ici.</p>
+        <div class="clients" id="clientGrid"></div>
+
+        <div class="card" style="margin-top:14px">
+          <h2>Ajouter un client</h2>
+          <form id="clientForm">
+            <div class="formgrid">
+              <div class="field"><label for="cName">Nom / entreprise *</label><input id="cName" required /></div>
+              <div class="field"><label for="cContact">Personne contact</label><input id="cContact" /></div>
+              <div class="field"><label for="cEmail">Courriel</label><input id="cEmail" type="email" /></div>
+              <div class="field"><label for="cSector">Secteur</label><input id="cSector" placeholder="Ex. : Restauration, Construction…" /></div>
+              <div class="field"><label for="cDivision">Division (The Fame Corporation)</label>
+                <select id="cDivision">
+                  <option value="fame-software">Fame Software</option>
+                  <option value="r3r">R3R Production</option>
+                  <option value="corporation">The Fame Corporation — commun</option>
+                </select></div>
+            </div>
+            <button class="btn" type="submit">Ajouter le client</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ PROJECTS ============ -->
+      <section class="panel" id="panel-projects">
+        <h2 class="ptitle">Projets</h2>
+        <p class="lede">Les projets réels des deux divisions — applications Fame Software et projets du label R3R Production — créés par vous ci-dessous et rattachés à leur division. Aucun projet d'exemple n'est préchargé. Chaque projet avance d'une étape à la fois, jusqu'à « Terminé ».</p>
+        <div class="board" id="board"></div>
+
+        <div class="card" style="margin-top:14px">
+          <h2>Nouveau projet</h2>
+          <form id="projectForm">
+            <div class="formgrid">
+              <div class="field"><label for="pTitle">Titre du projet *</label><input id="pTitle" required /></div>
+              <div class="field"><label for="pClient">Client</label><select id="pClient"></select></div>
+              <div class="field"><label for="pDivision">Division (The Fame Corporation)</label>
+                <select id="pDivision">
+                  <option value="fame-software">Fame Software</option>
+                  <option value="r3r">R3R Production</option>
+                  <option value="corporation">The Fame Corporation — commun</option>
+                </select></div>
+              <div class="field" style="grid-column:1/-1"><label for="pDesc">Description</label><input id="pDesc" /></div>
+            </div>
+            <button class="btn" type="submit">Créer le projet</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ OMEGA ============ -->
+      <section class="panel" id="panel-omega">
+        <h2 class="ptitle">OMEGA AI — le cœur de Fame Software</h2>
+        <p class="lede">Business Ultimum passe par OMEGA AI, le cœur maître qui relie les 6 applications de Fame Software (OMEGA AI, Relay, MarketPulse, Business Ultimum, Bunkers OS, WB1). Posez une question sur vos affaires : l'assistant interroge d'abord la passerelle OMEGA AI, qui répond maintenant en direct via le nouveau serveur Cloudflare ; si elle ne répond pas, il répond localement à partir des seules données réelles que vous avez saisies dans cette page — aucune donnée simulée.</p>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>Assistant d'affaires</h2>
+            <div class="chatlog" id="chatLog"></div>
+            <div class="quick">
+              <button type="button" data-q="Fais-moi un résumé de la situation de l'entreprise.">Résumé du jour</button>
+              <button type="button" data-q="Quel est le bilan des deux divisions de The Fame Corporation ?">Bilan des divisions</button>
+              <button type="button" data-q="Analyse les abonnements Fame Software de ce mois.">Abonnements du mois</button>
+              <button type="button" data-q="Calcule les paiements R3R Production de ce mois.">Paiements R3R du mois</button>
+              <button type="button" data-q="Quelles factures sont en retard et que dois-je faire ?">Factures en retard</button>
+              <button type="button" data-q="Rédige un courriel de relance poli pour une facture en retard.">Rédiger une relance</button>
+              <button type="button" data-q="Quels sont mes meilleurs clients ?">Meilleurs clients</button>
+            </div>
+            <form class="chatbar" id="chatForm">
+              <input id="chatInput" placeholder="Posez une question sur vos affaires…" autocomplete="off" />
+              <button class="btn" type="submit">Envoyer</button>
+            </form>
+          </div>
+
+          <div class="card statusbox">
+            <h2>État de la connexion OMEGA AI</h2>
+            <div class="row"><span>Passerelle</span><span class="mono">fame-server.thastevefame.workers.dev</span></div>
+            <div class="row"><span>Joignabilité</span><b id="stReach">Non testée</b></div>
+            <div class="row"><span>Endpoint « ask »</span><b id="stAsk">Non testé</b></div>
+            <div class="row"><span>Mode actif</span><b id="stMode">Local (données réelles saisies)</b></div>
+            <div class="row"><span>Applications reliées</span><span>6 prévues · hub OMEGA AI</span></div>
+            <div class="btnrow">
+              <button class="btn secondary small" type="button" id="retestBtn">Retester la connexion</button>
+            </div>
+            <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0" id="stGatewayNote" role="status" aria-live="polite">Statut de la passerelle : <b>non testé pour l'instant</b>. Il sera vérifié depuis votre appareil à la première ouverture de cet onglet (résultat gardé 5 minutes, boutons pour retester). En attendant un test, l'assistant fonctionne en mode local à partir de vos données réelles saisies.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ESPACE CLIENTS RÉELS ============ -->
+      <section class="panel" id="panel-onboard">
+        <h2 class="ptitle">Préparé pour des entreprises clientes réelles</h2>
+        <p class="lede">Business Ultimum est pensé pour qu'une autre entreprise que Fame Software puisse l'utiliser avec ses propres clients, ses propres factures et ses propres projets. Chaque entreprise aura son espace séparé : elle ne voit que ses données, jamais celles d'une autre. Ci-dessous : le profil à configurer pour démarrer, le parcours d'un nouveau client, et l'état honnête de ce qui est prêt ici et de ce qui demande le serveur de production.</p>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>1 · Profil de l'entreprise cliente</h2>
+            <p style="color:var(--muted);font-size:.92rem;margin:0 0 14px">Le premier geste d'un nouveau client. Ce profil personnalise son tableau de bord, ses devis et ses factures. Essayez-le ici : il s'applique immédiatement à cette session.</p>
+            <form id="bizForm">
+              <div class="formgrid">
+                <div class="field"><label for="bName">Nom de l'entreprise *</label><input id="bName" required placeholder="Ex. : Plomberie Tremblay inc." /></div>
+                <div class="field"><label for="bOwner">Responsable</label><input id="bOwner" placeholder="Nom de la personne responsable" /></div>
+                <div class="field"><label for="bEmail">Courriel professionnel</label><input id="bEmail" type="email" placeholder="contact@entreprise.ca" /></div>
+                <div class="field"><label for="bSector">Secteur d'activité</label><input id="bSector" placeholder="Ex. : Construction, commerce, services…" /></div>
+                <div class="field"><label for="bCity">Ville / province</label><input id="bCity" placeholder="Ex. : Montréal, QC" /></div>
+                <div class="field"><label for="bTaxReg">Régime de taxes par défaut</label>
+                  <select id="bTaxReg">
+                    <option value="qc">TPS 5 % + TVQ 9,975 % (Québec)</option>
+                    <option value="ca">TPS 5 % seulement</option>
+                    <option value="tva">TVA 20 %</option>
+                    <option value="none">Aucune taxe</option>
+                  </select></div>
+              </div>
+              <button class="btn" type="submit">Activer ce profil dans la session</button>
+              <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0" id="bizStatus">Aucun profil activé pour le moment. Le tableau de bord reste générique tant qu'aucune entreprise n'est configurée.</p>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>2 · Parcours d'un nouveau client</h2>
+            <ol class="steps">
+              <li><span class="n">1</span><div><b>Configurer son entreprise</b><span>Nom, responsable, courriel et taxes — le profil ci-contre. Son espace démarre vide, à zéro.</span></div></li>
+              <li><span class="n">2</span><div><b>Ajouter ses vrais clients</b><span>Dans l'onglet Clients : ses contacts réels, pas des exemples. Ils alimentent ensuite les devis.</span></div></li>
+              <li><span class="n">3</span><div><b>Créer devis et factures</b><span>Taxes TPS/TVQ ou TVA calculées automatiquement, document téléchargeable et envoyable par courriel.</span></div></li>
+              <li><span class="n">4</span><div><b>Suivre projets et paiements</b><span>Projets par étapes, factures en attente ou en retard suivies au tableau de bord, relances rédigées par OMEGA AI en mode local.</span></div></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>Ce qui est prêt pour un client, dès maintenant</h2>
+            <ul class="checklist">
+              <li><span class="mark ok">✓</span><span><b>Démarrage à zéro, réel seulement</b> — aucun client, chiffre ou projet fictif préchargé dans son espace.</span></li>
+              <li><span class="mark ok">✓</span><span><b>Outils complets en session</b> — clients, devis/factures avec taxes québécoises et TVA, projets, tableau de bord calculé sur ses saisies.</span></li>
+              <li><span class="mark ok">✓</span><span><b>Documents utilisables</b> — devis/facture téléchargeable et envoi par courriel au client final, avec ses coordonnées.</span></li>
+              <li><span class="mark ok">✓</span><span><b>Assistant OMEGA AI en mode local</b> — résumés, retards et relances calculés depuis ses données réelles saisies, sans rien inventer.</span></li>
+              <li><span class="mark ok">✓</span><span><b>Parcours d'accueil</b> — profil d'entreprise et étapes ci-dessus, pensés pour une entreprise qui découvre l'outil.</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2>Ce qu'il faut brancher pour la production multi-clients</h2>
+            <ul class="checklist">
+              <li><span class="mark todo">!</span><span><b>Comptes et connexion par entreprise</b> — cette page n'a pas de serveur : pas d'identifiant, pas de mot de passe, pas d'espace permanent par client.</span></li>
+              <li><span class="mark todo">!</span><span><b>Base de données isolée et sauvegardée</b> — ici, les données vivent le temps de la session seulement et disparaissent à la fermeture. Un client réel a besoin qu'elles persistent, séparées par entreprise.</span></li>
+              <li><span class="mark todo">!</span><span><b>Encaissement intégré</b> — le paiement reste manuel (document + coordonnées). Un lien de paiement branché demande un processeur configuré côté serveur.</span></li>
+              <li><span class="mark ok">✓</span><span><b>Passerelle OMEGA AI sur le nouveau serveur Cloudflare</b> — l'assistant répond maintenant en direct via fame-server.thastevefame.workers.dev (endpoint « ask », voir onglet OMEGA AI) ; le mode local reste le secours si le serveur ne répond pas.</span></li>
+            </ul>
+            <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0">En résumé : l'expérience, les calculs et le parcours client sont prêts et testables ici. L'hébergement des comptes et des données de chaque entreprise est l'étape serveur à construire avant d'inscrire de vrais clients payants.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CONFIDENTIALITÉ ============ -->
+      <section class="panel" id="panel-privacy">
+        <h2 class="ptitle">Confidentialité</h2>
+        <p class="lede">Comment cette page traite vos données — en toute transparence, d'après son fonctionnement réel.</p>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>Vos données saisies restent sur votre appareil</h2>
+            <ul class="checklist">
+              <li><span class="mark ok">✓</span><span><b>Session seulement, rien d'enregistré</b> — clients, factures, projets, abonnements et paiements que vous saisissez vivent uniquement en mémoire, dans votre navigateur, le temps de la session. Ils sont perdus à la fermeture de la page.</span></li>
+              <li><span class="mark ok">✓</span><span><b>Aucun envoi vers un serveur d'affaires</b> — cette page n'a pas de base de données : vos listes de clients, vos montants et vos documents ne sont transmis à aucun serveur de gestion.</span></li>
+              <li><span class="mark ok">✓</span><span><b>Aucun stockage local ni traceur</b> — la page n'utilise ni localStorage, ni cookies de suivi, ni outil d'analyse d'audience. Rien de ce que vous saisissez n'est déposé sur votre appareil après la session.</span></li>
+              <li><span class="mark ok">✓</span><span><b>Documents générés chez vous</b> — le devis ou la facture téléchargé est produit dans votre navigateur. Le bouton « Envoyer par courriel » ouvre votre propre messagerie : c'est vous qui envoyez, la page n'envoie rien elle-même.</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2>Les seules communications réseau</h2>
+            <ul class="checklist">
+              <li><span class="mark todo">!</span><span><b>Test de la passerelle OMEGA AI</b> — la page contacte fame-server.thastevefame.workers.dev pour vérifier si elle répond. Ce test ne contient aucune de vos données d'affaires.</span></li>
+              <li><span class="mark todo">!</span><span><b>Questions à l'assistant OMEGA AI</b> — quand vous posez une question dans l'onglet OMEGA AI, le texte de cette question est envoyé à l'endpoint « ask » de la passerelle. Vos clients, factures et montants ne sont pas joints à l'envoi. Si la passerelle ne répond pas, la réponse est calculée localement, sans aucun envoi de vos données.</span></li>
+              <li><span class="mark ok">✓</span><span><b>Montants affichés d'office</b> — seuls deux chiffres sont inscrits dans la page avant toute saisie : les encaissements R3R Production déclarés par Steve, 72,80 € (novembre 2026) et 29,24 € (décembre 2026). Tout le reste démarre à zéro et ne vient que de vos saisies.</span></li>
+            </ul>
+            <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0">Conséquence pratique : tant qu'aucun serveur de production n'est branché, personne d'autre que vous ne peut voir ce que vous saisissez ici — mais rien n'est sauvegardé non plus. La persistance des données, avec des comptes séparés par entreprise, est l'étape serveur décrite dans « Espace clients réels ».</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        Business Ultimum · compte de gestion de The Fame Corporation — divisions Fame Software et R3R Production. Mode réel uniquement, aucune simulation : clients, projets et factures démarrent à zéro, les abonnements Fame Software sont analysés mois par mois et les paiements R3R Production sont calculés à partir de vos saisies manuelles mensuelles. Dans cette page, les données sont conservées uniquement le temps de la session et rien n'est conservé après fermeture ; la persistance demande l'infrastructure serveur décrite dans « Espace clients réels ». L'assistant OMEGA AI répond en direct via le nouveau serveur Cloudflare (fame-server.thastevefame.workers.dev) ; si le serveur ne répond pas, il fonctionne en mode local à partir des données réelles saisies.
+      </footer>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var GATEWAY = "https://fame-server.thastevefame.workers.dev";
+var fmt = new Intl.NumberFormat("fr-CA",{style:"currency",currency:"CAD"});
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){t.classList.remove("show");},2600); }
+
+/* ---------- Date ---------- */
+var now = new Date();
+$("todayLine").textContent = now.toLocaleDateString("fr-CA",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+
+/* ---------- Tabs ---------- */
+var tabs = document.querySelectorAll(".tab");
+var lazyRendered = { clients:false, projects:false };
+function ensureTabRendered(name){
+  if(name==="corp"){ renderCorp(); }
+  if(name==="monthly"){ renderMonthly(); }
+  if(name==="clients" && !lazyRendered.clients){ lazyRendered.clients = true; renderClients(); }
+  if(name==="projects" && !lazyRendered.projects){ lazyRendered.projects = true; renderProjects(); }
+  if(name==="omega"){ testGateway(false).catch(function(){}); }
+}
+function activateTab(name){
+  tabs.forEach(function(t){ t.setAttribute("aria-selected", t.getAttribute("data-tab")===name ? "true" : "false"); });
+  document.querySelectorAll("section.panel").forEach(function(p){ p.classList.remove("active"); });
+  var panel = $("panel-"+name); if(panel) panel.classList.add("active");
+  ensureTabRendered(name);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+tabs.forEach(function(tab){
+  tab.addEventListener("click",function(){ activateTab(tab.getAttribute("data-tab")); });
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click",function(){ activateTab(b.getAttribute("data-goto")); });
+});
+
+/* ---------- Données réelles saisies par l'utilisateur — démarre vide, aucune simulation ---------- */
+/* Ce compte est celui de The Fame Corporation : le profil de la société mère
+   est préconfiguré (identité réelle connue), mais clients, projets et
+   factures démarrent à zéro — rien d'inventé. */
+var state = {
+  business: { name:"The Fame Corporation", owner:"Steve Pronovost", email:"", sector:"Holding — Fame Software · R3R Production", city:"", taxReg:"qc" },
+  clients: [],
+  invoices: [],
+  activity: [
+    { when:"Déc. 2026", what:"R3R Production — encaissement réel déclaré par Steve : 29,24 € en décembre 2026" },
+    { when:"Nov. 2026", what:"R3R Production — encaissement réel déclaré par Steve : 72,80 € en novembre 2026" }
+  ],
+  projects: [],
+  subscriptions: [],
+  /* Paiements R3R Production réels, déclarés par Steve le 2026-12-02 :
+     montants encaissés par le label, en euros. Ce ne sont pas des exemples.
+     Le jour exact n'a pas été précisé : seule l'information du mois est
+     conservée — la date est donc stockée au format AAAA-MM, sans jour,
+     et l'affichage indique « mois seulement, jour exact non précisé ». */
+  r3rPayments: [
+    { beneficiary:"R3R Production", type:"Encaissements du label", amount:72.80, currency:"EUR", date:"2026-11", status:"paid", note:"Total encaissé en novembre 2026 via PayPal — déclaré par Steve (mois seulement, jour exact non précisé)" },
+    { beneficiary:"R3R Production", type:"Encaissements du label", amount:29.24, currency:"EUR", date:"2026-12", status:"paid", note:"Total encaissé en décembre 2026 via PayPal — déclaré par Steve (mois seulement, jour exact non précisé)" }
+  ]
+};
+var DIVISIONS = {
+  "fame-software": { label:"Fame Software", short:"Fame Software", cls:"fs" },
+  "r3r": { label:"R3R Production", short:"R3R Production", cls:"r3r" },
+  "corporation": { label:"The Fame Corporation — commun", short:"Corporation", cls:"corp" }
+};
+function divOf(item){ return (item && DIVISIONS[item.division]) ? item.division : "corporation"; }
+function divShort(item){ return DIVISIONS[divOf(item)].short; }
+function divPill(item){ return '<span class="pill div div-'+DIVISIONS[divOf(item)].cls+'">'+esc(divShort(item))+'</span>'; }
+
+/* ---------- Mensuel : helpers ---------- */
+function curMonthKey(){ return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"); }
+function monthKeyOf(dateStr){ return dateStr ? String(dateStr).slice(0,7) : ""; }
+function selectedMonth(){ var v = $("mMonth") ? $("mMonth").value : ""; return v || curMonthKey(); }
+function monthLabel(key){
+  var d = new Date(key+"-02T12:00:00");
+  return isNaN(d.getTime()) ? key : d.toLocaleDateString("fr-CA",{month:"long", year:"numeric"});
+}
+function r3DateLabel(dateStr){
+  if(!dateStr) return "";
+  if(String(dateStr).length===7) return monthLabel(dateStr);
+  return String(dateStr);
+}
+function subMonthlyEq(s){ return s.cycle==="annual" ? (s.amount||0)/12 : (s.amount||0); }
+function subActiveIn(s, key){
+  if(s.status==="cancelled") return false;
+  var startKey = monthKeyOf(s.start) || "0000-00";
+  return startKey <= key;
+}
+function subAnalysis(key){
+  var act = state.subscriptions.filter(function(s){ return subActiveIn(s, key); });
+  var mrr = act.reduce(function(t,s){ return t+subMonthlyEq(s); },0);
+  var paidAmt = act.filter(function(s){ return s.paidMonths && s.paidMonths[key]; }).reduce(function(t,s){ return t+subMonthlyEq(s); },0);
+  return {
+    active: act,
+    count: act.length,
+    mrr: mrr,
+    arr: mrr*12,
+    due: mrr,
+    paid: paidAmt,
+    rest: mrr-paidAmt,
+    late: state.subscriptions.filter(function(s){ return s.status==="late" && subActiveIn(s,key); }).length,
+    cancelled: state.subscriptions.filter(function(s){ return s.status==="cancelled"; }).length
+  };
+}
+var fmtEUR = new Intl.NumberFormat("fr-CA",{style:"currency",currency:"EUR"});
+function fmtCur(amount, cur){ return cur==="EUR" ? fmtEUR.format(amount||0) : fmt.format(amount||0); }
+/* Les paiements R3R peuvent être en $ CA ou en € : les totaux sont toujours
+   calculés par devise, jamais additionnés entre devises. */
+function r3Analysis(key){
+  var list = state.r3rPayments.filter(function(p){ return monthKeyOf(p.date)===key; });
+  function totals(cur){
+    var l = list.filter(function(p){ return (p.currency||"CAD")===cur; });
+    var total = l.reduce(function(t,p){ return t+(p.amount||0); },0);
+    var paid = l.filter(function(p){ return p.status==="paid"; }).reduce(function(t,p){ return t+(p.amount||0); },0);
+    return { count:l.length, total:total, paid:paid, rest:total-paid };
+  }
+  var cad = totals("CAD"), eur = totals("EUR");
+  return { list:list, count:list.length, total:cad.total, paid:cad.paid, rest:cad.rest, cad:cad, eur:eur };
+}
+function r3Money(ra){
+  /* Libellé combiné d'un résultat r3Analysis, par devise. */
+  var parts = [];
+  if(ra.cad.count) parts.push(fmt.format(ra.cad.total));
+  if(ra.eur.count) parts.push(fmtEUR.format(ra.eur.total));
+  return parts.length ? parts.join("  +  ") : fmt.format(0);
+}
+function computeMonthly(){
+  var byMonth = {};
+  state.invoices.filter(function(i){return i.status==="paid";}).forEach(function(i){
+    var d = new Date((i.due||"")+"T12:00:00");
+    if(isNaN(d.getTime())) d = new Date();
+    var key = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    if(!byMonth[key]) byMonth[key]={m:d.toLocaleDateString("fr-CA",{month:"short"}), v:0, key:key};
+    byMonth[key].v += i.amount||0;
+  });
+  return Object.keys(byMonth).sort().map(function(k){return byMonth[k];});
+}
+var STAGES = ["À faire","En cours","Terminé"];
+
+/* ---------- Consolidation The Fame Corporation : par division ---------- */
+function divAgg(key){
+  var cl = state.clients.filter(function(c){ return divOf(c)===key; });
+  var pr = state.projects.filter(function(p){ return divOf(p)===key && p.stage<2; });
+  var inv = state.invoices.filter(function(i){ return divOf(i)===key; });
+  return {
+    clients: cl.length,
+    projects: pr.length,
+    billed: inv.reduce(function(s,i){ return s+i.amount; },0),
+    paid: inv.filter(function(i){ return i.status==="paid"; }).reduce(function(s,i){ return s+i.amount; },0),
+    wait: inv.filter(function(i){ return i.status!=="paid"; }).reduce(function(s,i){ return s+i.amount; },0)
+  };
+}
+function renderCorp(){
+  var fs = divAgg("fame-software"), r3 = divAgg("r3r"), co = divAgg("corporation");
+  function put(prefix, a){
+    var c=$(prefix+"Clients"), p=$(prefix+"Projects"), b=$(prefix+"Billed"), pa=$(prefix+"Paid"), w=$(prefix+"Wait");
+    if(!c) return;
+    c.textContent = a.clients; p.textContent = a.projects;
+    b.textContent = fmt.format(a.billed); pa.textContent = fmt.format(a.paid); w.textContent = fmt.format(a.wait);
+  }
+  put("corpFs", fs); put("corpR3", r3);
+  var all = { clients: fs.clients+r3.clients+co.clients, projects: fs.projects+r3.projects+co.projects,
+    billed: fs.billed+r3.billed+co.billed, paid: fs.paid+r3.paid+co.paid, wait: fs.wait+r3.wait+co.wait };
+  put("corpAll", all);
+  /* Mensuel du mois en cours : abonnements Fame Software + paiements R3R */
+  var key = curMonthKey(), sa = subAnalysis(key), ra = r3Analysis(key);
+  if($("corpFsSubs")){
+    $("corpFsSubs").textContent = sa.count;
+    $("corpFsMrr").textContent = fmt.format(sa.mrr);
+    $("corpR3Count").textContent = ra.count;
+    $("corpR3Month").textContent = r3Money(ra);
+    $("corpAllMrr").textContent = fmt.format(sa.mrr);
+    $("corpAllR3Month").textContent = r3Money(ra);
+  }
+}
+
+/* ---------- Rendu mensuel : abonnements Fame Software + paiements R3R ---------- */
+var SUB_STATUS = { active:["sub-active","Actif"], late:["sub-late","En retard"], cancelled:["sub-cancel","Annulé"] };
+function renderMonthly(){
+  var key = selectedMonth();
+  $("mMonthLabel").textContent = monthLabel(key);
+  var sa = subAnalysis(key);
+
+  $("subActive").textContent = sa.count;
+  $("subMrr").textContent = fmt.format(sa.mrr);
+  $("subArr").textContent = fmt.format(sa.arr);
+  $("subDue").textContent = fmt.format(sa.due);
+  $("subPaid").textContent = fmt.format(sa.paid);
+  $("subRest").textContent = fmt.format(sa.rest);
+  $("subBad").textContent = sa.late + " / " + sa.cancelled;
+
+  /* Répartition par application */
+  var byApp = {};
+  sa.active.forEach(function(s){ if(!byApp[s.app]) byApp[s.app]={n:0, mrr:0}; byApp[s.app].n++; byApp[s.app].mrr += subMonthlyEq(s); });
+  var apps = Object.keys(byApp).sort(function(a,b){ return byApp[b].mrr-byApp[a].mrr; });
+  $("subByApp").innerHTML = apps.length ? '<ul class="applist">' + apps.map(function(a){
+    return '<li><span class="an">'+esc(a)+'</span><span class="ar">'+byApp[a].n+' abonné(s) · <b class="mono">'+esc(fmt.format(byApp[a].mrr))+'</b> / mois</span></li>';
+  }).join("") + '</ul>' : "<p style='color:var(--muted);margin:0'>Aucun abonnement actif pour "+esc(monthLabel(key))+". Ajoutez-en un ci-dessous.</p>";
+
+  /* Liste des abonnements */
+  $("subList").innerHTML = state.subscriptions.length ? state.subscriptions.map(function(s,i){
+    var st = SUB_STATUS[s.status] || SUB_STATUS.active;
+    var isPaid = !!(s.paidMonths && s.paidMonths[key]);
+    var inMonth = subActiveIn(s, key);
+    return '<div class="entryrow"><div><div class="who">'+esc(s.name)+'</div>'
+      + '<div class="meta">'+esc(s.app)+(s.plan?" · "+esc(s.plan):"")+' · '+(s.cycle==="annual"?"Annuel":"Mensuel")+(s.start?" · depuis le "+esc(s.start):"")+'</div>'
+      + '<span class="pill '+st[0]+'">'+st[1]+'</span>'
+      + (inMonth ? ' <span class="pill '+(isPaid?"pay-done":"pay-due")+'">'+(isPaid?"Payé ce mois":"Non payé ce mois")+'</span>' : "")
+      + '</div><div class="side"><div class="amt mono">'+esc(fmt.format(s.amount))+(s.cycle==="annual"?" / an":" / mois")+'</div>'
+      + '<div class="meta">Équiv. '+esc(fmt.format(subMonthlyEq(s)))+' / mois</div>'
+      + '<div class="ops">'
+      + (inMonth ? '<button class="minibtn '+(isPaid?"on":"")+'" type="button" data-subpay="'+i+'">'+(isPaid?"Payé ✓":"Marquer payé")+'</button>' : "")
+      + '<button class="minibtn del" type="button" data-subdel="'+i+'">Retirer</button></div></div></div>';
+  }).join("") : "<p style='color:var(--muted)'>Aucun abonnement enregistré. Ajoutez le premier ci-dessous — l'analyse du mois se calcule dès la première saisie.</p>";
+  $("subList").querySelectorAll("[data-subpay]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var s = state.subscriptions[+b.getAttribute("data-subpay")];
+      s.paidMonths = s.paidMonths || {};
+      if(s.paidMonths[key]) delete s.paidMonths[key]; else s.paidMonths[key] = true;
+      state.activity.unshift({when:"À l'instant", what:"Abonnement "+s.app+" de "+s.name+" "+(s.paidMonths[key]?"marqué payé":"marqué non payé")+" pour "+monthLabel(key)});
+      renderMonthly(); renderDash();
+    });
+  });
+  $("subList").querySelectorAll("[data-subdel]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var s = state.subscriptions[+b.getAttribute("data-subdel")];
+      state.subscriptions.splice(+b.getAttribute("data-subdel"),1);
+      state.activity.unshift({when:"À l'instant", what:"Abonnement retiré : "+s.app+" — "+s.name});
+      renderMonthly(); renderDash(); toast("Abonnement retiré");
+    });
+  });
+
+  /* R3R Production */
+  var ra = r3Analysis(key);
+  $("r3Count").textContent = ra.count;
+  $("r3Total").textContent = fmt.format(ra.cad.total);
+  $("r3Paid").textContent = fmt.format(ra.cad.paid);
+  $("r3Rest").textContent = fmt.format(ra.cad.rest);
+  $("r3EurRows").innerHTML = ra.eur.count ?
+      '<div class="row"><span>Total du mois (€)</span><b class="mono">'+esc(fmtEUR.format(ra.eur.total))+'</b></div>'
+    + '<div class="row"><span>Déjà payé / encaissé (€)</span><b class="mono">'+esc(fmtEUR.format(ra.eur.paid))+'</b></div>'
+    + '<div class="row"><span>Reste à payer (€)</span><b class="mono">'+esc(fmtEUR.format(ra.eur.rest))+'</b></div>' : "";
+
+  function breakdown(list, field){
+    var by = {};
+    list.forEach(function(p){
+      var k = p[field], cur = p.currency||"CAD";
+      if(!by[k]) by[k]={n:0, tot:{}, paid:{}};
+      by[k].n++; by[k].tot[cur] = (by[k].tot[cur]||0) + (p.amount||0);
+      if(p.status==="paid") by[k].paid[cur] = (by[k].paid[cur]||0) + (p.amount||0);
+    });
+    var keys = Object.keys(by);
+    function money(map){ return Object.keys(map).map(function(c){ return fmtCur(map[c], c); }).join(" + ") || fmt.format(0); }
+    return keys.length ? '<ul class="applist">' + keys.map(function(k){
+      return '<li><span class="an">'+esc(k)+'</span><span class="ar">'+by[k].n+' paiement(s) · <b class="mono">'+esc(money(by[k].tot))+'</b> dont '+esc(money(by[k].paid))+' payés / encaissés</span></li>';
+    }).join("") + '</ul>' : "<p style='color:var(--muted);margin:0'>Rien pour "+esc(monthLabel(key))+" pour le moment.</p>";
+  }
+  $("r3ByArtist").innerHTML = breakdown(ra.list, "beneficiary");
+  $("r3ByType").innerHTML = breakdown(ra.list, "type");
+
+  $("r3List").innerHTML = ra.list.length ? ra.list.map(function(p){
+    var idx = state.r3rPayments.indexOf(p);
+    return '<div class="entryrow"><div><div class="who">'+esc(p.beneficiary)+'</div>'
+      + '<div class="meta">'+esc(p.type)+' · '+esc(r3DateLabel(p.date))+(p.note?" · "+esc(p.note):"")+'</div>'
+      + '<span class="pill '+(p.status==="paid"?"pay-done":"pay-due")+'">'+(p.status==="paid"?"Payé / encaissé":"À payer")+'</span></div>'
+      + '<div class="side"><div class="amt mono">'+esc(fmtCur(p.amount, p.currency))+'</div>'
+      + '<div class="ops"><button class="minibtn '+(p.status==="paid"?"on":"")+'" type="button" data-r3toggle="'+idx+'">'+(p.status==="paid"?"Payé ✓":"Marquer payé")+'</button>'
+      + '<button class="minibtn del" type="button" data-r3del="'+idx+'">Retirer</button></div></div></div>';
+  }).join("") : "<p style='color:var(--muted)'>Aucun paiement R3R Production rentré pour "+esc(monthLabel(key))+". Utilisez le formulaire ci-dessous.</p>";
+  $("r3List").querySelectorAll("[data-r3toggle]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var p = state.r3rPayments[+b.getAttribute("data-r3toggle")];
+      p.status = (p.status==="paid") ? "due" : "paid";
+      state.activity.unshift({when:"À l'instant", what:"Paiement R3R "+(p.status==="paid"?"payé":"remis à payer")+" : "+p.beneficiary+" — "+fmtCur(p.amount, p.currency)});
+      renderMonthly(); renderDash();
+    });
+  });
+  $("r3List").querySelectorAll("[data-r3del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var p = state.r3rPayments[+b.getAttribute("data-r3del")];
+      state.r3rPayments.splice(+b.getAttribute("data-r3del"),1);
+      state.activity.unshift({when:"À l'instant", what:"Paiement R3R retiré : "+p.beneficiary+" — "+fmtCur(p.amount, p.currency)});
+      renderMonthly(); renderDash(); toast("Paiement retiré");
+    });
+  });
+
+  /* Récapitulatif mois par mois */
+  var months = {};
+  state.subscriptions.forEach(function(s){ var k = monthKeyOf(s.start); if(k) months[k]=true; Object.keys(s.paidMonths||{}).forEach(function(k){ months[k]=true; }); });
+  state.r3rPayments.forEach(function(p){ var k = monthKeyOf(p.date); if(k) months[k]=true; });
+  months[key] = true;
+  var mkeys = Object.keys(months).sort();
+  $("monthRecap").innerHTML = '<ul class="applist">' + mkeys.map(function(k){
+    var a = subAnalysis(k), r = r3Analysis(k);
+    return '<li><span class="an">'+esc(monthLabel(k))+(k===curMonthKey()?" (mois en cours)":"")+'</span>'
+      + '<span class="ar">Fame Software : '+a.count+' abo. · MRR <b class="mono">'+esc(fmt.format(a.mrr))+'</b> · R3R : '+r.count+' paiement(s) · <b class="mono">'+esc(r3Money(r))+'</b></span></li>';
+  }).join("") + '</ul>';
+}
+
+/* ---------- Mensuel : formulaires ---------- */
+$("mMonth").addEventListener("change",function(){ renderMonthly(); });
+$("subForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name = $("sName").value.trim(); if(!name) return;
+  var amount = parseFloat($("sAmount").value)||0;
+  if(amount<=0){ toast("Entrez un montant d'abonnement réel"); return; }
+  var s = { name:name, app:$("sApp").value, plan:$("sPlan").value.trim(), amount:amount,
+    cycle:$("sCycle").value, status:$("sStatus").value, start:$("sStart").value || now.toISOString().slice(0,10), paidMonths:{} };
+  state.subscriptions.push(s);
+  state.activity.unshift({when:"À l'instant", what:"Abonnement Fame Software ajouté : "+s.app+" — "+name+" ("+fmt.format(amount)+(s.cycle==="annual"?"/an":"/mois")+")"});
+  e.target.reset();
+  renderMonthly(); renderDash(); toast("Abonnement ajouté : "+s.app);
+});
+$("r3Form").addEventListener("submit",function(e){
+  e.preventDefault();
+  var benef = $("rBenef").value;
+  if(benef==="Autre bénéficiaire"){ benef = $("rBenefOther").value.trim(); if(!benef){ toast("Précisez le nom du bénéficiaire"); return; } }
+  var amount = parseFloat($("rAmount").value)||0;
+  var date = $("rDate").value;
+  if(amount<=0){ toast("Entrez un montant de paiement réel"); return; }
+  if(!date){ toast("Choisissez la date du paiement"); return; }
+  var p = { beneficiary:benef, type:$("rType").value, amount:amount, currency:$("rCurrency").value, date:date, status:$("rStatus").value, note:$("rNote").value.trim() };
+  state.r3rPayments.push(p);
+  state.activity.unshift({when:"À l'instant", what:"Paiement R3R Production rentré : "+benef+" — "+fmtCur(amount, p.currency)+" ("+monthLabel(monthKeyOf(date))+")"});
+  e.target.reset();
+  if(monthKeyOf(date) && $("mMonth").value !== monthKeyOf(date)) $("mMonth").value = monthKeyOf(date);
+  renderMonthly(); renderDash(); toast("Paiement R3R ajouté : "+fmtCur(amount, p.currency));
+});
+
+/* ---------- Rendu tableau de bord ---------- */
+function renderDash(){
+  /* Ligne d'encadrement des compteurs à zéro : visible tant que rien n'a
+     été saisi (aucun client, aucune facture), retirée dès la première saisie. */
+  var sz = $("startZero");
+  if(sz) sz.style.display = (state.clients.length===0 && state.invoices.length===0) ? "" : "none";
+  var paid = state.invoices.filter(function(i){return i.status==="paid";}).reduce(function(s,i){return s+i.amount;},0);
+  var wait = state.invoices.filter(function(i){return i.status==="wait";}).reduce(function(s,i){return s+i.amount;},0);
+  var late = state.invoices.filter(function(i){return i.status==="late";});
+  var lateAmt = late.reduce(function(s,i){return s+i.amount;},0);
+  $("kpiPaid").textContent = fmt.format(paid);
+  $("kpiPaidSub").innerHTML = state.invoices.filter(function(i){return i.status==="paid";}).length + " factures réglées";
+  $("kpiWait").textContent = fmt.format(wait);
+  $("kpiWaitSub").textContent = state.invoices.filter(function(i){return i.status==="wait";}).length + " factures en cours de délai";
+  $("kpiLate").textContent = late.length;
+  $("kpiLateSub").innerHTML = "<span class='bad'>" + esc(fmt.format(lateAmt)) + " à récupérer</span>";
+  $("kpiClients").textContent = state.clients.length;
+  $("kpiClientsSub").textContent = state.projects.filter(function(p){return p.stage<2;}).length + " projets en cours";
+
+  /* Chart SVG — uniquement les factures réelles payées */
+  var monthly = computeMonthly();
+  if(!monthly.length){
+    $("chart").innerHTML = "<p style='color:var(--muted);margin:8px 0'>Aucun revenu réel encaissé pour le moment. Le graphique apparaîtra dès qu'une facture payée sera enregistrée — aucun montant n'est inventé.</p>";
+  } else {
+    var max = Math.max.apply(null, monthly.map(function(d){return d.v;}));
+    var W=560,H=210,base=168,bw=56,gap=(W-40)/monthly.length;
+    var bars="";
+    monthly.forEach(function(d,i){
+      var h=Math.round((d.v/max)*(base-40)); var x=24+i*gap+(gap-bw)/2; var y=base-h;
+      bars += '<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="5" fill="var(--accent)" opacity="'+(i===monthly.length-1?".55":"1")+'"/>'
+        + '<text x="'+(x+bw/2)+'" y="'+(y-7)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" font-family="ui-monospace,monospace">'+d.v.toLocaleString("fr-CA")+' $</text>'
+        + '<text x="'+(x+bw/2)+'" y="'+(base+20)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+d.m+'</text>';
+    });
+    $("chart").innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Graphique des revenus mensuels réels">'
+      + '<line x1="16" y1="'+base+'" x2="'+(W-8)+'" y2="'+base+'" stroke="var(--line)" stroke-width="2"/>' + bars + '</svg>';
+  }
+
+  /* Watch list */
+  var watch = "";
+  late.forEach(function(i){
+    watch += '<div class="inv"><div><div class="who">'+esc(i.client)+'</div><div class="meta">'+esc(i.id)+' · échéance '+esc(i.due)+'</div><span class="pill late">En retard</span>'+divPill(i)+'</div><div class="amt mono">'+esc(fmt.format(i.amount))+'</div></div>';
+  });
+  state.invoices.filter(function(i){return i.status==="wait";}).forEach(function(i){
+    watch += '<div class="inv"><div><div class="who">'+esc(i.client)+'</div><div class="meta">'+esc(i.id)+' · échéance '+esc(i.due)+'</div><span class="pill wait">En attente</span>'+divPill(i)+'</div><div class="amt mono">'+esc(fmt.format(i.amount))+'</div></div>';
+  });
+  $("watchList").innerHTML = watch || "<p style='color:var(--muted)'>Aucune facture réelle à surveiller. Ajoutez un client, puis créez un devis ou une facture.</p>";
+
+  /* Invoice list */
+  var pillName = {paid:["paid","Payée"], wait:["wait","En attente"], late:["late","En retard"]};
+  $("invoiceList").innerHTML = state.invoices.length ? state.invoices.map(function(i){
+    return '<div class="inv"><div><div class="who">'+esc(i.client)+'</div><div class="meta">'+esc(i.id)+' · échéance '+esc(i.due)+'</div><span class="pill '+pillName[i.status][0]+'">'+pillName[i.status][1]+'</span>'+divPill(i)+'</div><div class="amt mono">'+esc(fmt.format(i.amount))+'</div></div>';
+  }).join("") : "<p style='color:var(--muted)'>Aucune facture réelle enregistrée pour le moment.</p>";
+
+  $("activityList").innerHTML = state.activity.length ? state.activity.map(function(a){
+    return '<div class="act"><span class="when">'+esc(a.when)+'</span><span>'+esc(a.what)+'</span></div>';
+  }).join("") : "<p style='color:var(--muted)'>Aucune activité réelle pour le moment. Vos ajouts de clients, projets et documents apparaîtront ici.</p>";
+
+  renderCorp();
+}
+
+/* ---------- Clients ---------- */
+function renderClients(){
+  $("clientGrid").innerHTML = state.clients.length ? state.clients.map(function(c){
+    return '<div class="client"><span class="divtag '+DIVISIONS[divOf(c)].cls+'">'+esc(divShort(c))+'</span><h3>'+esc(c.name)+'</h3><div class="cmeta">'+esc(c.contact||"")+(c.sector?" · "+esc(c.sector):"")+'</div>'
+      + (c.email?'<div class="cmeta">'+esc(c.email)+'</div>':"")
+      + '<div class="cstats"><span>Facturé<b class="mono">'+esc(fmt.format(c.billed||0))+'</b></span><span>Factures ouvertes<b class="mono">'+(c.open||0)+'</b></span></div></div>';
+  }).join("") : "<p style='color:var(--muted);grid-column:1/-1'>Aucun client réel enregistré. Utilisez le formulaire ci-dessous pour ajouter votre premier vrai client.</p>";
+  var opts = state.clients.length ? state.clients.map(function(c){ return '<option>'+esc(c.name)+'</option>'; }).join("") : '<option value="">— Aucun client, ajoutez-en un d\'abord —</option>';
+  $("qClient").innerHTML = opts;
+  $("pClient").innerHTML = opts;
+}
+$("clientForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name = $("cName").value.trim(); if(!name) return;
+  var cdiv = $("cDivision").value;
+  state.clients.push({name:name, contact:$("cContact").value.trim(), email:$("cEmail").value.trim(), sector:$("cSector").value.trim(), division:cdiv, billed:0, open:0});
+  state.activity.unshift({when:"À l'instant", what:"Nouveau client ("+DIVISIONS[cdiv].label+") : "+name});
+  e.target.reset(); renderClients(); renderDash(); toast("Client ajouté : "+name);
+});
+
+/* ---------- Projets ---------- */
+function renderProjects(){
+  var html = "";
+  STAGES.forEach(function(stage,si){
+    var inStage = state.projects.filter(function(p){return p.stage===si;});
+    html += '<div class="col"><h3>'+stage+' ('+inStage.length+')</h3>';
+    if(!inStage.length) html += '<p style="color:var(--muted);font-size:.88rem;margin:0">Aucun projet réel ici.</p>';
+    state.projects.forEach(function(p,idx){
+      if(p.stage!==si) return;
+      html += '<div class="task"><div class="t">'+esc(p.title)+'</div><div class="d">'+esc(p.desc||"")+'</div>'
+        + '<div style="margin-bottom:6px"><span class="pill div div-'+DIVISIONS[divOf(p)].cls+'" style="margin-left:0">'+esc(divShort(p))+'</span></div>'
+        + '<div class="foot"><span class="who">'+esc(p.client)+'</span>'
+        + (si<2 ? '<button class="btn secondary small" type="button" data-adv="'+idx+'">Avancer →</button>' : '<span class="pill paid">Terminé</span>')
+        + '</div></div>';
+    });
+    html += '</div>';
+  });
+  $("board").innerHTML = html;
+  $("board").querySelectorAll("[data-adv]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var p = state.projects[+b.getAttribute("data-adv")];
+      p.stage++;
+      state.activity.unshift({when:"À l'instant", what:"Projet « "+p.title+" » → "+STAGES[p.stage]});
+      renderProjects(); renderDash();
+    });
+  });
+}
+$("projectForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var t = $("pTitle").value.trim(); if(!t) return;
+  var pdiv = $("pDivision").value;
+  state.projects.push({title:t, desc:$("pDesc").value.trim(), client:$("pClient").value, division:pdiv, stage:0});
+  state.activity.unshift({when:"À l'instant", what:"Nouveau projet ("+DIVISIONS[pdiv].label+") : "+t});
+  e.target.reset(); renderProjects(); renderDash(); toast("Projet créé : "+t);
+});
+
+/* ---------- Devis / facture ---------- */
+var lines = [
+  {desc:"", qty:1, price:0}
+];
+function renderLines(){
+  $("lineBody").innerHTML = lines.map(function(l,i){
+    return '<tr class="lineitem"><td><input data-li="'+i+'" data-f="desc" value="'+esc(l.desc)+'" aria-label="Description"/></td>'
+      + '<td class="num"><input data-li="'+i+'" data-f="qty" type="number" min="0" step="1" value="'+l.qty+'" style="text-align:right" aria-label="Quantité"/></td>'
+      + '<td class="num"><input data-li="'+i+'" data-f="price" type="number" min="0" step="0.01" value="'+l.price+'" style="text-align:right" aria-label="Prix unitaire"/></td>'
+      + '<td class="num mono" id="lt-'+i+'">0,00 $</td>'
+      + '<td><button class="iconbtn" type="button" data-del="'+i+'" aria-label="Retirer cette ligne">×</button></td></tr>';
+  }).join("");
+  $("lineBody").querySelectorAll("input").forEach(function(inp){
+    inp.addEventListener("input",function(){
+      var l = lines[+inp.getAttribute("data-li")], f = inp.getAttribute("data-f");
+      l[f] = (f==="desc") ? inp.value : (parseFloat(inp.value)||0);
+      calcQuote();
+    });
+  });
+  $("lineBody").querySelectorAll("[data-del]").forEach(function(b){
+    b.addEventListener("click",function(){ lines.splice(+b.getAttribute("data-del"),1); if(!lines.length) lines.push({desc:"",qty:1,price:0}); renderLines(); });
+  });
+  calcQuote();
+}
+function taxes(){
+  var mode = $("qTax").value;
+  if(mode==="qc") return [{label:"TPS (5 %)", rate:0.05},{label:"TVQ (9,975 %)", rate:0.09975}];
+  if(mode==="ca") return [{label:"TPS (5 %)", rate:0.05}];
+  if(mode==="tva") return [{label:"TVA (20 %)", rate:0.20}];
+  return [];
+}
+function calcQuote(){
+  var sub = 0;
+  lines.forEach(function(l,i){ var t=(l.qty||0)*(l.price||0); sub+=t; var c=$("lt-"+i); if(c) c.textContent = fmt.format(t); });
+  var tx = taxes(), total = sub;
+  $("tSub").textContent = fmt.format(sub);
+  if(tx.length){
+    $("tTax1Label").textContent = tx[0].label;
+    $("tTax1").textContent = fmt.format(sub*tx[0].rate); total += sub*tx[0].rate;
+  } else { $("tTax1Label").textContent = "Taxes"; $("tTax1").textContent = fmt.format(0); }
+  if(tx.length>1){ $("tTax2Row").style.display=""; $("tTax2").textContent = fmt.format(sub*tx[1].rate); total += sub*tx[1].rate; }
+  else { $("tTax2Row").style.display="none"; }
+  $("tGrand").textContent = fmt.format(total);
+  return {sub:sub, total:total};
+}
+$("addLine").addEventListener("click",function(){ lines.push({desc:"",qty:1,price:0}); renderLines(); });
+$("qTax").addEventListener("change",calcQuote);
+
+function quoteData(){
+  var c = calcQuote();
+  return { type:$("qType").value, number:$("qNumber").value||"—", client:$("qClient").value, division:$("qDivision").value,
+    date: now.toLocaleDateString("fr-CA"), lines: lines.slice(), sub:c.sub, total:c.total,
+    tx: taxes(), notes: $("qNotes").value };
+}
+function quoteHTML(d){
+  var rows = d.lines.map(function(l){
+    return "<tr><td>"+esc(l.desc)+"</td><td style='text-align:right'>"+l.qty+"</td><td style='text-align:right'>"+fmt.format(l.price)+"</td><td style='text-align:right'>"+fmt.format(l.qty*l.price)+"</td></tr>";
+  }).join("");
+  var taxRows = d.tx.map(function(t){ return "<tr><td colspan='3' style='text-align:right'>"+esc(t.label)+"</td><td style='text-align:right'>"+fmt.format(d.sub*t.rate)+"</td></tr>"; }).join("");
+  return "<!doctype html><html lang='fr'><head><meta charset='utf-8'><title>"+esc(d.type)+" "+esc(d.number)+"</title>"
+    + "<style>body{font-family:Arial,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#12211B}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:8px}h1{margin-bottom:2px}</style></head><body>"
+    + "<h1>"+esc(d.type)+" "+esc(d.number)+"</h1><p>"+esc(state.business ? state.business.name : "The Fame Corporation")+" — "+esc(DIVISIONS[d.division] ? DIVISIONS[d.division].label : "")+"<br>Émis via Business Ultimum<br>Date : "+esc(d.date)+"<br>Client : <b>"+esc(d.client)+"</b></p>"
+    + "<table><tr><th style='text-align:left'>Description</th><th>Qté</th><th>Prix unit.</th><th>Total</th></tr>"+rows
+    + "<tr><td colspan='3' style='text-align:right'><b>Sous-total</b></td><td style='text-align:right'>"+fmt.format(d.sub)+"</td></tr>"+taxRows
+    + "<tr><td colspan='3' style='text-align:right;font-size:18px'><b>Total</b></td><td style='text-align:right;font-size:18px'><b>"+fmt.format(d.total)+"</b></td></tr></table>"
+    + "<p>"+esc(d.notes)+"</p></body></html>";
+}
+$("dlQuote").addEventListener("click",function(){
+  var d = quoteData();
+  var blob = new Blob([quoteHTML(d)],{type:"text/html"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (d.type+"-"+d.number).replace(/\s+/g,"-")+".html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast(d.type+" "+d.number+" téléchargé");
+});
+$("mailQuote").addEventListener("click",function(){
+  var d = quoteData();
+  var client = state.clients.find(function(c){return c.name===d.client;});
+  var body = "Bonjour,\n\nVoici votre "+d.type.toLowerCase()+" "+d.number+" d'un total de "+fmt.format(d.total)+".\n\n"+d.notes+"\n\nMerci,\nBusiness Ultimum";
+  window.location.href = "mailto:"+(client&&client.email?encodeURIComponent(client.email):"")+"?subject="+encodeURIComponent(d.type+" "+d.number+" — Business Ultimum")+"&body="+encodeURIComponent(body);
+});
+$("saveQuote").addEventListener("click",function(){
+  var d = quoteData();
+  if(!d.client){ toast("Ajoutez d'abord un client réel dans la section Clients"); return; }
+  if(!d.lines.some(function(l){return l.desc.trim() && (l.qty*l.price)>0;})){ toast("Ajoutez au moins une ligne réelle avec un montant"); return; }
+  state.invoices.unshift({id:(d.type==="Facture"?"F-":"D-")+d.number, client:d.client, division:d.division, amount:Math.round(d.total), status:"wait", due: now.toISOString().slice(0,10)});
+  var cl = state.clients.find(function(c){return c.name===d.client;});
+  if(cl){ cl.billed = (cl.billed||0) + Math.round(d.total); cl.open = (cl.open||0) + 1; }
+  state.activity.unshift({when:"À l'instant", what:d.type+" "+d.number+" ("+DIVISIONS[d.division].label+") créé pour "+d.client+" — "+fmt.format(d.total)});
+  renderClients(); renderDash(); toast(d.type+" ajouté au tableau de bord");
+});
+
+/* ---------- OMEGA AI : connexion ---------- */
+var askWorks = false, reachOk = false;
+var gatewayTestCache = { at:0, reachOk:null };
+var GATEWAY_CACHE_MS = 5*60*1000;
+function setConn(dotClass, text){ $("connDot").className = "dot "+dotClass; $("connText").textContent = text; }
+function fetchTimeout(url, opts, ms){
+  return new Promise(function(resolve,reject){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); reject(new Error("timeout")); }, ms||7000);
+    var o = opts||{}; if(ctrl) o.signal = ctrl.signal;
+    fetch(url,o).then(function(r){ clearTimeout(timer); resolve(r); }, function(e){ clearTimeout(timer); reject(e); });
+  });
+}
+function setGatewayNote(kind, at){
+  var el = $("stGatewayNote"); if(!el) return;
+  var when = at ? new Date(at).toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "";
+  if(kind==="testing"){
+    el.innerHTML = "Statut de la passerelle : <b>test en cours…</b> Vérification depuis votre appareil en ce moment. En attendant le résultat, l'assistant reste en mode local.";
+  } else if(kind==="ok"){
+    el.innerHTML = "Statut de la passerelle : <b>joignable</b> — dernière vérification à "+esc(when)+" depuis votre appareil (résultat gardé 5 minutes, boutons pour retester). Le serveur répond ; l'endpoint « ask » est évalué séparément à chaque question.";
+  } else if(kind==="bad"){
+    el.innerHTML = "Statut de la passerelle : <b>injoignable</b> — dernière vérification à "+esc(when)+" depuis votre appareil (résultat gardé 5 minutes, boutons pour retester). Tant qu'elle reste injoignable, l'assistant fonctionne en mode local et vous le dit.";
+  }
+}
+function testGateway(force){
+  /* Résultat mis en cache 5 minutes : une réouverture de l'onglet OMEGA AI
+     dans ce délai réutilise le dernier test, sans nouvel appel réseau.
+     Les boutons « Tester » / « Retester » forcent un nouveau test. */
+  if(!force && gatewayTestCache.at && (Date.now()-gatewayTestCache.at) < GATEWAY_CACHE_MS){
+    if(gatewayTestCache.reachOk){
+      $("stReach").textContent = "Joignable (le serveur répond)";
+      setConn("ok","OMEGA AI · passerelle joignable");
+      setGatewayNote("ok", gatewayTestCache.at);
+      return Promise.resolve();
+    }
+    $("stReach").textContent = "Injoignable depuis cet appareil";
+    setConn("bad","OMEGA AI · passerelle injoignable — mode local");
+    setGatewayNote("bad", gatewayTestCache.at);
+    return Promise.reject(new Error("unreachable"));
+  }
+  setConn("", "OMEGA AI · test en cours…");
+  $("stReach").textContent = "Test en cours…";
+  setGatewayNote("testing");
+  return fetchTimeout(GATEWAY+"/", {method:"GET", mode:"no-cors"}, 7000).then(function(r){
+    reachOk = true;
+    gatewayTestCache = { at:Date.now(), reachOk:true };
+    $("stReach").textContent = "Joignable (le serveur répond)";
+    setConn("ok","OMEGA AI · passerelle joignable");
+    setGatewayNote("ok", gatewayTestCache.at);
+    return r;
+  }).catch(function(){
+    reachOk = false;
+    gatewayTestCache = { at:Date.now(), reachOk:false };
+    $("stReach").textContent = "Injoignable depuis cet appareil";
+    setConn("bad","OMEGA AI · passerelle injoignable — mode local");
+    setGatewayNote("bad", gatewayTestCache.at);
+    throw new Error("unreachable");
+  });
+}
+function tryAsk(question){
+  /* Tente l'endpoint ask de la passerelle; en cas d'échec, retourne null. */
+  return fetchTimeout(GATEWAY+"/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({prompt:question})}, 8000)
+    .then(function(r){
+      if(!r.ok) throw new Error("http "+r.status);
+      return r.text();
+    })
+    .then(function(txt){
+      try { var j = JSON.parse(txt); var out = j.answer||j.response||j.text||j.output; if(out) return String(out); } catch(e){}
+      if(txt && txt.length>2 && txt.length<4000) return txt;
+      throw new Error("format inconnu");
+    })
+    .catch(function(){ return null; });
+}
+
+/* ---------- OMEGA AI : réponses locales ---------- */
+function localAnswer(q){
+  var s = q.toLowerCase();
+  var paid = state.invoices.filter(function(i){return i.status==="paid";}).reduce(function(a,i){return a+i.amount;},0);
+  var wait = state.invoices.filter(function(i){return i.status==="wait";}).reduce(function(a,i){return a+i.amount;},0);
+  var late = state.invoices.filter(function(i){return i.status==="late";});
+  var lateAmt = late.reduce(function(a,i){return a+i.amount;},0);
+  if(s.indexOf("abonnement")>-1){
+    var mkey = curMonthKey(), sa = subAnalysis(mkey);
+    if(!state.subscriptions.length) return "Analyse des abonnements Fame Software — "+monthLabel(mkey)+" : aucun abonnement n'est encore enregistré. Ajoutez-les dans l'onglet « Abonnements & paiements mensuels » (saisie manuelle) et l'analyse du mois se calcule automatiquement : abonnés actifs, MRR, encaissé et reste à encaisser.";
+    return "Analyse des abonnements Fame Software — "+monthLabel(mkey)+" (données saisies) :\n• Abonnements actifs : "+sa.count+"\n• MRR : "+fmt.format(sa.mrr)+" (ARR estimé "+fmt.format(sa.arr)+")\n• Attendu ce mois : "+fmt.format(sa.due)+"\n• Encaissé (marqués payés) : "+fmt.format(sa.paid)+"\n• Reste à encaisser : "+fmt.format(sa.rest)+"\n• En retard : "+sa.late+" · Annulés : "+sa.cancelled+"\n\nDétail par application et par abonné dans l'onglet « Abonnements & paiements mensuels ».";
+  }
+  if(s.indexOf("r3r")>-1 || (s.indexOf("paiement")>-1 && s.indexOf("facture")===-1)){
+    var mkey2 = curMonthKey(), ra = r3Analysis(mkey2);
+    if(!ra.count) return "Paiements R3R Production — "+monthLabel(mkey2)+" : aucun paiement n'a été rentré manuellement pour ce mois. Ajoutez-les dans l'onglet « Abonnements & paiements mensuels » et je calcule le total à payer, le déjà payé et le reste, par artiste et par type.";
+    var byArtist = {};
+    ra.list.forEach(function(p){ var cur = p.currency||"CAD"; byArtist[p.beneficiary+"|"+cur] = (byArtist[p.beneficiary+"|"+cur]||0) + (p.amount||0); });
+    var linesA = Object.keys(byArtist).map(function(k){ var parts = k.split("|"); return "• "+parts[0]+" : "+fmtCur(byArtist[k], parts[1]); }).join("\n");
+    var totLines = [];
+    if(ra.cad.count) totLines.push("• Total ($ CA) : "+fmt.format(ra.cad.total)+" · payé "+fmt.format(ra.cad.paid)+" · reste "+fmt.format(ra.cad.rest));
+    if(ra.eur.count) totLines.push("• Total (€) : "+fmtEUR.format(ra.eur.total)+" · encaissé "+fmtEUR.format(ra.eur.paid)+" · reste "+fmtEUR.format(ra.eur.rest));
+    return "Paiements R3R Production — "+monthLabel(mkey2)+" (saisies manuelles et montants déclarés) :\n• "+ra.count+" paiement(s) rentrés\n"+totLines.join("\n")+"\n\nPar bénéficiaire :\n"+linesA+"\n\nPour rappel, les montants réels déclarés par Steve : 72,80 € encaissés en novembre 2026 et 29,24 € en décembre 2026.";
+  }
+  if(s.indexOf("division")>-1 || s.indexOf("fame corporation")>-1 || s.indexOf("fame software")>-1){
+    var fsa = divAgg("fame-software"), r3a = divAgg("r3r");
+    return "Bilan des divisions de The Fame Corporation (données réelles saisies) :\n\nFAME SOFTWARE\n• "+fsa.clients+" client(s), "+fsa.projects+" projet(s) en cours\n• Facturé : "+fmt.format(fsa.billed)+" · Encaissé : "+fmt.format(fsa.paid)+" · En attente : "+fmt.format(fsa.wait)+"\n\nR3R PRODUCTION\n• "+r3a.clients+" client(s), "+r3a.projects+" projet(s) en cours\n• Facturé : "+fmt.format(r3a.billed)+" · Encaissé : "+fmt.format(r3a.paid)+" · En attente : "+fmt.format(r3a.wait)+"\n\nDétail complet dans l'onglet « The Fame Corporation », et le mensuel (abonnements + paiements R3R) dans son onglet dédié.";
+  }
+  if(s.indexOf("relance")>-1){
+    var target = late[0];
+    if(!target) return "Aucune facture réelle en retard n'est enregistrée, donc aucune relance à rédiger pour le moment. Quand vous ajouterez une vraie facture en retard, je préparerai la relance à partir de ses données réelles.";
+    var who = target.client;
+    var amt = fmt.format(target.amount);
+    var id = target.id;
+    return "Voici un brouillon de relance pour "+who+" ("+id+", "+amt+") :\n\n« Bonjour, j'espère que vous allez bien. Je me permets un petit rappel concernant la facture "+id+" de "+amt+", dont l'échéance est passée. Si le paiement est déjà en route, merci de ne pas tenir compte de ce message. Sinon, je vous serais reconnaissant de le régulariser cette semaine — et dites-moi si vous avez besoin d'une copie de la facture. Merci beaucoup ! »\n\nVous pouvez l'envoyer depuis la section Devis & factures avec le bouton « Envoyer par courriel ».";
+  }
+  if(s.indexOf("retard")>-1){
+    if(!late.length) return state.invoices.length ? "Aucune facture réelle n'est en retard en ce moment. "+fmt.format(wait)+" reste en attente dans les délais normaux." : "Aucune facture réelle n'est enregistrée pour le moment — rien en retard, rien en attente. Créez votre première vraie facture dans Devis & factures.";
+    return "Vous avez "+late.length+" facture(s) en retard, pour un total de "+fmt.format(lateAmt)+" :\n"
+      + late.map(function(i){ return "• "+i.id+" — "+i.client+" : "+fmt.format(i.amount)+" (échéance "+i.due+")"; }).join("\n")
+      + "\n\nPriorité : relancer "+late[0].client+" en premier. Demandez-moi « rédige une relance » et je vous prépare le texte.";
+  }
+  if(s.indexOf("client")>-1){
+    if(!state.clients.length) return "Aucun client réel n'est enregistré pour le moment. Ajoutez votre premier client dans la section Clients — je ne travaille que sur vos vraies données, pas sur des exemples.";
+    var sorted = state.clients.slice().sort(function(a,b){return (b.billed||0)-(a.billed||0);});
+    return "Vos meilleurs clients par montant facturé (données réelles saisies) :\n"
+      + sorted.slice(0,3).map(function(c,i){ return (i+1)+". "+c.name+" — "+fmt.format(c.billed||0)+" facturés"; }).join("\n")
+      + "\n\n"+state.clients.length+" client(s) au total.";
+  }
+  if(s.indexOf("projet")>-1){
+    if(!state.projects.length) return "Aucun projet réel n'est enregistré pour le moment. Créez-en un dans la section Projets pour commencer le suivi.";
+    var en = state.projects.filter(function(p){return p.stage===1;}).length;
+    var af = state.projects.filter(function(p){return p.stage===0;}).length;
+    var next = state.projects.find(function(p){return p.stage===0;});
+    return "Côté projets réels : "+en+" en cours, "+af+" à démarrer, "+state.projects.filter(function(p){return p.stage===2;}).length+" terminé(s)."+(next ? " Le prochain à lancer : « "+next.title+" »." : "");
+  }
+  if(!state.clients.length && !state.invoices.length && !state.projects.length && !state.subscriptions.length && !state.r3rPayments.length){
+    return "Situation réelle actuelle : aucune donnée n'est encore saisie — 0 client, 0 facture, 0 projet, 0 abonnement, 0 paiement R3R, 0 $ encaissé. C'est volontaire : réel ou rien, aucune simulation n'est affichée. Ce compte gère The Fame Corporation et ses deux divisions, Fame Software et R3R Production. Ajoutez un vrai client dans Clients, un abonnement ou un paiement R3R dans « Abonnements & paiements mensuels », ou créez un devis ou une facture.";
+  }
+  return "Voici la situation réelle saisie en un coup d'œil :\n• Encaissé : "+fmt.format(paid)+"\n• En attente : "+fmt.format(wait)+"\n• En retard : "+late.length+" facture(s), "+fmt.format(lateAmt)+"\n• "+state.clients.length+" clients, "+state.projects.filter(function(p){return p.stage<2;}).length+" projets en cours.\n\nLe point qui mérite votre attention aujourd'hui : "+(late.length ? "les factures en retard — commencez par "+late[0].client+"." : "suivre les paiements en attente pour garder la trésorerie fluide.");
+}
+
+/* ---------- Chat ---------- */
+function addMsg(text, who, src){
+  var div = document.createElement("div");
+  div.className = "msg "+who;
+  div.textContent = text;
+  if(src){ var s = document.createElement("span"); s.className="src"; s.textContent = src; div.appendChild(s); }
+  $("chatLog").appendChild(div);
+  $("chatLog").scrollTop = $("chatLog").scrollHeight;
+}
+var inFlight = {};
+function askOmega(question){
+  /* Déduplication : une même question déjà en cours n'est pas renvoyée une
+     deuxième fois. Aucune réponse n'est mise en cache : chaque nouvelle
+     question recalcule sa réponse locale depuis l'état courant. */
+  if(inFlight[question]){ toast("Cette question est déjà en cours de traitement…"); return; }
+  inFlight[question] = true;
+  addMsg(question,"user");
+  var thinking = document.createElement("div");
+  thinking.className = "msg omega"; thinking.textContent = "OMEGA AI réfléchit…";
+  $("chatLog").appendChild(thinking);
+  $("chatLog").scrollTop = $("chatLog").scrollHeight;
+  tryAsk(question).then(function(remote){
+    delete inFlight[question];
+    thinking.remove();
+    if(remote){
+      askWorks = true;
+      $("stAsk").textContent = "Répond ✓";
+      $("stMode").textContent = "Passerelle OMEGA AI";
+      setConn("ok","OMEGA AI · connecté");
+      addMsg(remote,"omega","Réponse de la passerelle OMEGA AI");
+    } else {
+      $("stAsk").textContent = "Refusé / format inconnu";
+      $("stMode").textContent = "Local (données réelles saisies)";
+      addMsg(localAnswer(question),"omega","Passerelle OMEGA AI sans réponse — réponse locale, calculée depuis vos données réelles saisies");
+    }
+  });
+}
+$("chatForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var v = $("chatInput").value.trim(); if(!v) return;
+  $("chatInput").value = ""; askOmega(v);
+});
+document.querySelectorAll(".quick button").forEach(function(b){
+  b.addEventListener("click",function(){ askOmega(b.getAttribute("data-q")); });
+});
+$("connTest").addEventListener("click",function(){ testGateway(true).catch(function(){}); });
+$("retestBtn").addEventListener("click",function(){ testGateway(true).catch(function(){}); });
+
+/* ---------- Profil d'entreprise cliente ---------- */
+function renderBusiness(){
+  if(!state.business){
+    $("bizNameDisplay").textContent = "Aucune entreprise configurée";
+    $("bizMetaDisplay").textContent = "Configurez le profil dans « Espace clients réels » — chaque entreprise cliente aura son propre espace isolé.";
+    $("dashTitle").textContent = "Vue d'ensemble de l'entreprise";
+    return;
+  }
+  var b = state.business;
+  $("bizNameDisplay").textContent = b.name;
+  $("bizMetaDisplay").textContent = [b.owner, b.sector, b.city].filter(Boolean).join(" · ") || "Profil actif dans cette session";
+  $("dashTitle").textContent = "Vue d'ensemble — " + b.name;
+  $("bizStatus").textContent = "Profil actif : " + b.name + (b.email ? " · " + b.email : "") + ". Il personnalise le tableau de bord et les documents de cette session.";
+  if(!$("bName").value){ $("bName").value = b.name; $("bOwner").value = b.owner||""; $("bEmail").value = b.email||""; $("bSector").value = b.sector||""; $("bCity").value = b.city||""; if(b.taxReg) $("bTaxReg").value = b.taxReg; }
+}
+$("bizForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name = $("bName").value.trim(); if(!name) return;
+  state.business = { name:name, owner:$("bOwner").value.trim(), email:$("bEmail").value.trim(), sector:$("bSector").value.trim(), city:$("bCity").value.trim(), taxReg:$("bTaxReg").value };
+  $("qTax").value = state.business.taxReg; calcQuote();
+  state.activity.unshift({when:"À l'instant", what:"Profil d'entreprise activé : "+name});
+  renderBusiness(); renderDash(); toast("Entreprise activée : "+name);
+});
+
+/* ---------- Init ---------- */
+/* Démarrage léger : seuls le tableau de bord et le formulaire de devis sont
+   rendus tout de suite. Clients et Projets se rendent à la première ouverture
+   de leur onglet, et la passerelle n'est testée qu'à la première ouverture
+   de l'onglet OMEGA AI (ou via les boutons Tester / Retester). */
+$("mMonth").value = curMonthKey();
+if($("rDate")) $("rDate").value = now.toISOString().slice(0,10);
+renderDash(); renderLines(); renderBusiness(); renderMonthly();
+addMsg("Bonjour, et bienvenue dans le compte de gestion de The Fame Corporation. Business Ultimum gère ici les deux divisions : Fame Software (clients, projets, facturation et analyse mensuelle des abonnements) et R3R Production (artistes, projets et paiements rentrés manuellement, calculés mois par mois). Mode réel uniquement : aucune donnée d'exemple, aucune simulation — tout démarre à zéro. Demandez-moi le bilan des divisions, l'analyse des abonnements du mois ou le calcul des paiements R3R du mois.","omega");
+})();
+</script>
+</body>
+</html>
