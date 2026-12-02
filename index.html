@@ -227,6 +227,29 @@
       .pill.pay-done{ background:var(--accent-soft); color:var(--accent); }
       .pill.pay-due{ background:var(--gold-soft); color:var(--warn); }
 
+      /* Abonnements des 6 applications — suivi serveur */
+      .srvmsg{ background:var(--warn-soft); border:1px solid var(--line); border-radius:10px;
+        padding:10px 12px; font-size:.92rem; margin:0 0 10px; }
+      .srvgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:14px; }
+      @media (max-width:900px){ .srvgrid{ grid-template-columns:repeat(2,1fr); } }
+      @media (max-width:560px){ .srvgrid{ grid-template-columns:1fr; } }
+      .srvapp{ background:var(--surface2); border-radius:12px; padding:14px; }
+      .srvhead{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px; }
+      .srvhead h3{ margin:0; font-size:1rem; }
+      .srvapp .srow, #srvTotals .srow{ display:flex; justify-content:space-between; gap:10px;
+        padding:5px 0; border-bottom:1px solid var(--line); font-size:.92rem; }
+      #srvTotals .srow{ font-size:.95rem; }
+      .srvapp .srow span, #srvTotals .srow span{ color:var(--muted); }
+      .srvapp .srow b, #srvTotals .srow b{ font-variant-numeric:tabular-nums; white-space:nowrap; }
+      .srvsub{ font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+        color:var(--muted); margin:12px 0 2px; }
+      .tiers{ list-style:none; margin:0; padding:0; font-size:.88rem; }
+      .tiers li{ display:flex; justify-content:space-between; gap:10px; padding:3px 0; }
+      .tiers li span{ color:var(--muted); }
+      .tiers li.planname{ font-weight:700; padding-top:8px; }
+      .tiers li.planname span{ color:var(--ink); }
+      .srvsrc{ color:var(--muted); font-size:.8rem; margin:8px 0 0; }
+
       /* Meilleure note reçue (tests par les 5 IA) */
       .bestscore{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:baseline; background:var(--gold-soft);
         border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:14px; }
@@ -392,6 +415,15 @@
           </div>
         </div>
 
+        <div class="card" style="margin-bottom:14px">
+          <span class="divtag fs">Fame Software · suivi serveur</span>
+          <h2>Abonnements des 6 applications</h2>
+          <p style="color:var(--muted);font-size:.92rem;margin:0 0 10px">Chiffres lus automatiquement sur le serveur de Fame Software et mis à jour toutes les 60 secondes : abonnés, MRR et encaissé de chaque application — toujours séparés par devise (CAD, EUR, USD, jamais additionnés) — paliers tarifaires publiés et état en direct de chaque application.</p>
+          <div id="srvSubStatus"><p style="color:var(--muted);margin:0">Connexion au serveur…</p></div>
+          <div id="srvTotals"></div>
+          <div class="srvgrid" id="srvApps"></div>
+        </div>
+
         <div class="grid2" style="grid-template-columns:1fr 1fr">
           <!-- ===== Fame Software : abonnements ===== -->
           <div class="card">
@@ -431,7 +463,7 @@
                 <div class="field"><label for="sStart">Début de l'abonnement</label><input id="sStart" type="date" /></div>
               </div>
               <button class="btn" type="submit">Ajouter l'abonnement</button>
-              <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Saisie manuelle, session en cours : aucun abonnement n'est importé automatiquement, faute de branchement serveur aux applications. Marquez chaque abonnement « payé » pour le mois analysé à mesure que les paiements rentrent.</p>
+              <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Saisie manuelle, session en cours : ces abonnements-ci restent locaux à votre session. Le suivi automatique des abonnements des 6 applications est dans la section « Abonnements des 6 applications » en haut de cet onglet, lue sur le serveur toutes les 60 secondes. Marquez chaque abonnement « payé » pour le mois analysé à mesure que les paiements rentrent.</p>
             </form>
           </div>
 
@@ -766,6 +798,7 @@
             <ul class="checklist">
               <li><span class="mark todo">!</span><span><b>Test du serveur Cloudflare (OMEGA AI)</b> — la page contacte fame-server.thastevefame.workers.dev pour vérifier s'il répond. Ce test ne contient aucune de vos données d'affaires.</span></li>
               <li><span class="mark todo">!</span><span><b>Questions à l'assistant OMEGA AI</b> — quand vous posez une question dans l'onglet OMEGA AI, le texte de cette question est envoyé à l'endpoint « ask » du serveur Cloudflare. Vos clients, factures et montants ne sont pas joints à l'envoi. Si le serveur Cloudflare ne répond pas, la réponse est calculée localement, sans aucun envoi de vos données.</span></li>
+              <li><span class="mark todo">!</span><span><b>Suivi des abonnements des 6 applications</b> — l'onglet mensuel interroge le serveur toutes les 60 secondes pour lire les abonnements et l'état des applications. C'est une lecture seule : aucune de vos données saisies n'est envoyée.</span></li>
               <li><span class="mark ok">✓</span><span><b>Montants affichés d'office</b> — seuls deux chiffres sont inscrits dans la page avant toute saisie : les encaissements R3R Production déclarés par Steve, 72,80 € (novembre 2026) et 29,24 € (décembre 2026). Tout le reste démarre à zéro et ne vient que de vos saisies.</span></li>
             </ul>
             <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0">Conséquence pratique : tant qu'aucun serveur de production n'est branché, personne d'autre que vous ne peut voir ce que vous saisissez ici — mais rien n'est sauvegardé non plus. La persistance des données, avec des comptes séparés par entreprise, est l'étape serveur décrite dans « Espace clients réels ».</p>
@@ -1533,6 +1566,137 @@ $("bizForm").addEventListener("submit",function(e){
   renderBusiness(); renderDash(); toast("Entreprise activée : "+name);
 });
 
+/* ---------- Abonnements des 6 applications : suivi serveur (v1.3.0) ---------- */
+/* Business Ultimum garde à l'œil les abonnements des 6 applications :
+   GET /api/subscriptions + GET /api/apps/status, relus toutes les 60 s.
+   Les devises (CAD, EUR, USD) restent toujours séparées, jamais additionnées.
+   Tant que le serveur dit has_data = false, on affiche ses zéros et son
+   message — aucun chiffre n'est inventé ici. */
+var srvFmtCache = {};
+function fmtAny(amount, cur){
+  var c = cur || "CAD";
+  if(!srvFmtCache[c]){ try{ srvFmtCache[c] = new Intl.NumberFormat("fr-CA",{style:"currency",currency:c}); }catch(e){ srvFmtCache[c] = fmt; } }
+  return srvFmtCache[c].format(amount||0);
+}
+function srvCurFigures(entry){
+  /* Un bloc par devise du serveur : MRR, encaissé, abonnés.
+     Les montants peuvent arriver en cents (*_cents) ou en unités. */
+  var out = { mrr:null, collected:null, extra:[] };
+  if(entry == null) return out;
+  if(typeof entry === "number"){ out.collected = entry; return out; }
+  function pick(centsKey, unitKey){
+    if(entry[centsKey] != null) return entry[centsKey]/100;
+    if(entry[unitKey] != null) return entry[unitKey];
+    return null;
+  }
+  out.mrr = pick("mrr_cents","mrr");
+  out.collected = pick("collected_cents","collected");
+  Object.keys(entry).forEach(function(k){
+    if(["mrr_cents","mrr","collected_cents","collected","subscribers"].indexOf(k)>-1) return;
+    var v = entry[k];
+    if(typeof v === "number") out.extra.push({ label:k.replace(/_cents$/,"").replace(/_/g," "), value:/_cents$/.test(k) ? v/100 : v });
+  });
+  return out;
+}
+function srvMoneyRows(fig, cur, mrrLabel, colLabel){
+  var html = "";
+  if(fig.mrr != null) html += '<div class="srow"><span>'+esc(mrrLabel)+' ('+esc(cur)+')</span><b class="mono">'+esc(fmtAny(fig.mrr, cur))+'</b></div>';
+  if(fig.collected != null) html += '<div class="srow"><span>'+esc(colLabel)+' ('+esc(cur)+')</span><b class="mono">'+esc(fmtAny(fig.collected, cur))+'</b></div>';
+  fig.extra.forEach(function(x){ html += '<div class="srow"><span>'+esc(x.label)+' ('+esc(cur)+')</span><b class="mono">'+esc(fmtAny(x.value, cur))+'</b></div>'; });
+  return html;
+}
+function srvCurLines(byCur, fallbackCur){
+  var curs = byCur ? Object.keys(byCur) : [];
+  if(!curs.length){
+    /* Aucune donnée par devise : zéros, dans la devise des tarifs publiés. */
+    return '<div class="srow"><span>MRR ('+esc(fallbackCur||"CAD")+')</span><b class="mono">'+esc(fmtAny(0, fallbackCur))+'</b></div>'
+      + '<div class="srow"><span>Encaissé ('+esc(fallbackCur||"CAD")+')</span><b class="mono">'+esc(fmtAny(0, fallbackCur))+'</b></div>';
+  }
+  return curs.map(function(c){
+    var html = srvMoneyRows(srvCurFigures(byCur[c]), c, "MRR", "Encaissé");
+    return html || '<div class="srow"><span>'+esc(c)+'</span><b class="mono">0</b></div>';
+  }).join("");
+}
+function renderServerSubs(subs, status){
+  var box = $("srvApps"); if(!box) return;
+  var statusBySlug = {};
+  if(status && status.apps) status.apps.forEach(function(a){ statusBySlug[a.slug] = a; });
+  var when = new Date().toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  var head = "";
+  if(subs && subs.has_data === false && subs.message){
+    head = '<p class="srvmsg">'+esc(subs.message)+'</p>';
+  }
+  $("srvSubStatus").innerHTML = head
+    + '<p style="color:var(--muted);font-size:.88rem;margin:0">Dernière mise à jour : '+esc(when)+' · actualisation automatique toutes les 60 s. <button class="minibtn" type="button" id="srvRefresh">Actualiser maintenant</button></p>';
+  var rb = $("srvRefresh"); if(rb) rb.addEventListener("click",function(){ loadServerSubs(); });
+
+  /* Totaux, par devise (totals_by_currency) — jamais additionnés entre devises */
+  var totals = (subs && subs.totals_by_currency) || {};
+  var tcurs = Object.keys(totals);
+  var totHtml = '<div class="srow"><span><b>Total abonnés (6 applications)</b></span><b class="mono">'+((subs && subs.total_subscribers != null) ? subs.total_subscribers : 0)+'</b></div>';
+  if(tcurs.length){
+    tcurs.forEach(function(c){ totHtml += srvMoneyRows(srvCurFigures(totals[c]), c, "MRR total", "Encaissé total"); });
+  } else {
+    totHtml += '<div class="srow"><span>MRR et encaissé, par devise (CAD, EUR, USD)</span><b class="mono">0</b></div>';
+  }
+  $("srvTotals").innerHTML = totHtml;
+
+  /* Une carte par application */
+  var apps = (subs && subs.apps) || [];
+  box.innerHTML = apps.map(function(a){
+    var st = statusBySlug[a.slug];
+    var live = st
+      ? (st.online
+          ? '<span class="pill paid">En ligne · '+esc(st.response_ms != null ? st.response_ms : "—")+' ms</span>'
+          : '<span class="pill late">Hors ligne</span>')
+      : '<span class="pill wait">État inconnu</span>';
+    var pricing = a.pricing || {};
+    var pcur = pricing.currency || "CAD";
+    var period = pricing.period === "lifetime" ? "licence à vie" : "par mois";
+    var plansHtml = "";
+    if(a.by_plan && a.by_plan.length){
+      plansHtml = '<div class="srvsub">Abonnés par formule</div>' + a.by_plan.map(function(bp){
+        return '<div class="srow"><span>'+esc(bp.plan)+'</span><b class="mono">'+(bp.subscribers||0)+'</b></div>';
+      }).join("");
+    }
+    var tiersHtml = "";
+    if(pricing.plans && pricing.plans.length){
+      var labels = pricing.tier_labels || {};
+      function tp(cents, lab){ return cents != null ? '<li><span>'+esc(lab)+'</span><b class="mono">'+esc(fmtAny(cents/100, pcur))+'</b></li>' : ""; }
+      tiersHtml = '<div class="srvsub">Paliers tarifaires publiés ('+esc(pcur)+', '+esc(period)+')</div><ul class="tiers">'
+        + pricing.plans.map(function(pl){
+          var t = pl.tiers || {};
+          return '<li class="planname"><span>'+esc(pl.plan)+'</span><span></span></li>'
+            + tp(t.first_1000_cents, labels.first_1000 || "1000 premiers clients")
+            + tp(t.next_4000_cents, labels.next_4000 || "Clients 1001–5000")
+            + tp(t.full_cents, labels.full || "Plein tarif");
+        }).join("") + '</ul>'
+        + (pricing.source ? '<p class="srvsrc">'+esc(pricing.source)+'</p>' : "");
+    }
+    return '<div class="srvapp"><div class="srvhead"><h3>'+esc(a.app)+'</h3>'+live+'</div>'
+      + '<div class="srow"><span>Abonnés actifs</span><b class="mono">'+(a.subscribers||0)+'</b></div>'
+      + srvCurLines(a.by_currency, pcur)
+      + plansHtml + tiersHtml
+      + '</div>';
+  }).join("");
+}
+function renderServerSubsError(){
+  var el = $("srvSubStatus"); if(!el) return;
+  el.innerHTML = '<p class="srvmsg">Serveur injoignable pour le suivi des abonnements : aucun chiffre affiché plutôt qu\'un chiffre inventé. Nouvel essai automatique dans 60 s. <button class="minibtn" type="button" id="srvRefresh">Réessayer</button></p>';
+  var rb = $("srvRefresh"); if(rb) rb.addEventListener("click",function(){ loadServerSubs(); });
+}
+function loadServerSubs(){
+  var pSubs = fetchTimeout(GATEWAY+"/api/subscriptions",{method:"GET"},9000).then(function(r){
+    if(!r.ok) throw new Error("http "+r.status); return r.json();
+  });
+  var pStatus = fetchTimeout(GATEWAY+"/api/apps/status",{method:"GET"},9000).then(function(r){
+    if(!r.ok) throw new Error("http "+r.status); return r.json();
+  }).catch(function(){ return null; });
+  Promise.all([pSubs, pStatus]).then(function(res){
+    renderServerSubs(res[0], res[1]);
+  }).catch(function(){ renderServerSubsError(); });
+}
+
 /* ---------- Init ---------- */
 /* Démarrage léger : seuls le tableau de bord et le formulaire de devis sont
    rendus tout de suite. Clients et Projets se rendent à la première ouverture
@@ -1541,6 +1705,8 @@ $("bizForm").addEventListener("submit",function(e){
 $("mMonth").value = curMonthKey();
 if($("rDate")) $("rDate").value = now.toISOString().slice(0,10);
 renderDash(); renderLines(); renderBusiness(); renderMonthly();
+loadServerSubs();
+setInterval(loadServerSubs, 60000);
 addMsg("Bonjour, et bienvenue dans le compte de gestion de The Fame Corporation. Business Ultimum gère ici les deux divisions : Fame Software (clients, projets, facturation et analyse mensuelle des abonnements) et R3R Production (artistes, projets et paiements rentrés manuellement, calculés mois par mois). Mode réel uniquement : aucune donnée d'exemple, aucune simulation — tout démarre à zéro. Demandez-moi le bilan des divisions, l'analyse des abonnements du mois ou le calcul des paiements R3R du mois.","omega");
 })();
 </script>
