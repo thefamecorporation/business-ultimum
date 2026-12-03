@@ -250,6 +250,19 @@
       .tiers li.planname span{ color:var(--ink); }
       .srvsrc{ color:var(--muted); font-size:.8rem; margin:8px 0 0; }
 
+      /* Panneau Connecteurs — multi-connecteur principal / secours */
+      .connlist{ display:flex; flex-direction:column; }
+      .connrow{ display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+      .connrow:last-child{ border-bottom:none; }
+      .connrow .cdot{ width:10px; height:10px; border-radius:50%; background:var(--warn); flex:none; margin-top:6px; }
+      .connrow .cdot.ok{ background:var(--accent); } .connrow .cdot.bad{ background:var(--danger); } .connrow .cdot.local{ background:var(--gold); }
+      .connrow .cbody{ flex:1; min-width:0; }
+      .connrow .cname{ font-weight:700; font-size:.95rem; }
+      .connrow .cdetail{ color:var(--muted); font-size:.86rem; }
+      .connrow .cserver{ font-size:.8rem; font-weight:700; white-space:nowrap; text-align:right; }
+      .connrow .cserver span{ display:block; color:var(--muted); font-weight:600; font-size:.76rem; }
+      @media (max-width:560px){ .connrow .cserver{ white-space:normal; } }
+
       /* Meilleure note reçue (tests par les 5 IA) */
       .bestscore{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:baseline; background:var(--gold-soft);
         border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:14px; }
@@ -412,6 +425,41 @@
           <div>
             <div class="mlabel" id="mMonthLabel">—</div>
             <div class="msub">Changez de mois pour revoir l'analyse et les paiements de ce mois-là. Les abonnements annuels sont convertis en équivalent mensuel (montant ÷ 12).</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px" id="connectorsPanel">
+          <h2>Connecteurs</h2>
+          <p style="color:var(--muted);font-size:.92rem;margin:0 0 6px">Multi-connecteur : les appels serveur essaient d'abord le serveur <b>principal</b>, puis le serveur de <b>secours</b> si le principal ne répond pas. Le serveur réellement utilisé est affiché ci-dessous et dans le suivi des abonnements.</p>
+          <p style="font-size:.92rem;margin:0 0 4px" id="activeServerLine" role="status" aria-live="polite">Serveur utilisé : <b>non vérifié pour l'instant</b></p>
+          <div class="connlist">
+            <div class="connrow">
+              <span class="cdot" id="connSubsDot"></span>
+              <div class="cbody">
+                <div class="cname">Abonnements des 6 applications</div>
+                <div class="cdetail" id="connSubsDetail">Suivi serveur des abonnements et de l'état des applications — vérification en cours…</div>
+              </div>
+              <div class="cserver"><span>Serveur</span><b id="connSubsServer">—</b></div>
+            </div>
+            <div class="connrow">
+              <span class="cdot" id="connPaypalDot"></span>
+              <div class="cbody">
+                <div class="cname">PayPal (via le serveur)</div>
+                <div class="cdetail" id="connPaypalDetail">Vérification sur le serveur principal en cours… PayPal ne passe que par le principal : aucune bascule vers le secours pour ce connecteur.</div>
+              </div>
+              <div class="cserver"><span>Serveur</span><b>Principal uniquement</b></div>
+            </div>
+            <div class="connrow">
+              <span class="cdot local" id="connR3rDot"></span>
+              <div class="cbody">
+                <div class="cname">R3R Production</div>
+                <div class="cdetail" id="connR3rDetail">Paiements rentrés manuellement et calculés dans cette page — aucun envoi au serveur, donc aucune bascule nécessaire. L'argent du label passe par PayPal.</div>
+              </div>
+              <div class="cserver"><span>Mode</span><b>Local (saisies)</b></div>
+            </div>
+          </div>
+          <div class="btnrow" style="margin-top:10px">
+            <button class="btn secondary small" type="button" id="connRefresh">Revérifier les connecteurs</button>
           </div>
         </div>
 
@@ -816,6 +864,12 @@
 (function(){
 "use strict";
 var GATEWAY = "https://fame-server.thastevefame.workers.dev";
+var GATEWAY_BACKUP = "https://fame-server-backup.thastevefame.workers.dev";
+var SERVERS = [
+  { id:"principal", label:"Principal", url:GATEWAY },
+  { id:"secours", label:"Secours", url:GATEWAY_BACKUP }
+];
+var lastServerUsed = null; /* { id, label, url } du dernier appel serveur réussi */
 var fmt = new Intl.NumberFormat("fr-CA",{style:"currency",currency:"CAD"});
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -1366,6 +1420,38 @@ function fetchTimeout(url, opts, ms){
     fetch(url,o).then(function(r){ clearTimeout(timer); resolve(r); }, function(e){ clearTimeout(timer); reject(e); });
   });
 }
+/* ---------- Multi-connecteur : principal puis secours ---------- */
+/* Essaie chaque serveur dans l'ordre (principal, puis secours) et retourne
+   la première réponse HTTP reçue, avec le serveur qui l'a fournie.
+   Une erreur réseau ou un délai dépassé sur le principal déclenche la
+   bascule ; une réponse HTTP du principal (même en erreur) est conservée
+   telle quelle pour /api/health, qui doit refléter l'état réel du serveur. */
+function fetchFailover(path, opts, ms, acceptHttpError){
+  var i = 0;
+  function attempt(){
+    var srv = SERVERS[i];
+    return fetchTimeout(srv.url+path, opts, ms).then(function(r){
+      if(!r.ok && !acceptHttpError && i < SERVERS.length-1){ i++; return attempt(); }
+      return { res:r, server:srv };
+    }).catch(function(err){
+      if(i < SERVERS.length-1){ i++; return attempt(); }
+      throw err;
+    });
+  }
+  return attempt();
+}
+function fetchJsonFailover(path, ms){
+  return fetchFailover(path, {method:"GET"}, ms||9000, false).then(function(out){
+    if(!out.res.ok) throw new Error("http "+out.res.status);
+    return out.res.json().then(function(data){ return { data:data, server:out.server }; });
+  });
+}
+function noteServerUsed(srv){
+  if(!srv) return;
+  lastServerUsed = srv;
+  var line = $("activeServerLine");
+  if(line) line.innerHTML = "Serveur utilisé : <b>"+esc(srv.label)+"</b> <span class='mono' style='font-size:.82rem'>"+esc(srv.url)+"</span>";
+}
 function setGatewayNote(kind, at){
   var el = $("stGatewayNote"); if(!el) return;
   var when = at ? new Date(at).toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "";
@@ -1398,14 +1484,15 @@ function testGateway(force){
   setConn("", "Serveur Cloudflare · test en cours…");
   $("stReach").textContent = "Test en cours…";
   setGatewayNote("testing");
-  return fetchTimeout(GATEWAY+"/api/health", {method:"GET"}, 7000).then(function(r){
-    if(!r.ok) throw new Error("http "+r.status);
-    return r.json();
+  return fetchFailover("/api/health", {method:"GET"}, 7000, false).then(function(out){
+    if(!out.res.ok) throw new Error("http "+out.res.status);
+    noteServerUsed(out.server);
+    return out.res.json();
   }).then(function(data){
     if(!data || data.status !== "ok") throw new Error("health not ok");
     reachOk = true;
     gatewayTestCache = { at:Date.now(), reachOk:true };
-    $("stReach").textContent = "Joignable — le serveur répond OK (/api/health)";
+    $("stReach").textContent = "Joignable — le serveur répond OK (/api/health)" + (lastServerUsed ? " · via le serveur "+lastServerUsed.label : "");
     setConn("ok","Serveur joignable — réponses en direct");
     setGatewayNote("ok", gatewayTestCache.at);
     return data;
@@ -1419,11 +1506,13 @@ function testGateway(force){
   });
 }
 function tryAsk(question){
-  /* Tente l'endpoint ask du serveur Cloudflare; en cas d'échec, retourne null. */
-  return fetchTimeout(GATEWAY+"/api/omega/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({prompt:question})}, 8000)
-    .then(function(r){
-      if(!r.ok) throw new Error("http "+r.status);
-      return r.text();
+  /* Tente l'endpoint ask du serveur principal, puis du serveur de secours
+     si le principal ne répond pas; en cas d'échec partout, retourne null. */
+  return fetchFailover("/api/omega/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({prompt:question})}, 8000, false)
+    .then(function(out){
+      if(!out.res.ok) throw new Error("http "+out.res.status);
+      noteServerUsed(out.server);
+      return out.res.text();
     })
     .then(function(txt){
       try { var j = JSON.parse(txt); var out = j.answer||j.response||j.text||j.output; if(out) return String(out); } catch(e){}
@@ -1617,7 +1706,7 @@ function srvCurLines(byCur, fallbackCur){
     return html || '<div class="srow"><span>'+esc(c)+'</span><b class="mono">0</b></div>';
   }).join("");
 }
-function renderServerSubs(subs, status){
+function renderServerSubs(subs, status, serverUsed){
   var box = $("srvApps"); if(!box) return;
   var statusBySlug = {};
   if(status && status.apps) status.apps.forEach(function(a){ statusBySlug[a.slug] = a; });
@@ -1627,7 +1716,7 @@ function renderServerSubs(subs, status){
     head = '<p class="srvmsg">'+esc(subs.message)+'</p>';
   }
   $("srvSubStatus").innerHTML = head
-    + '<p style="color:var(--muted);font-size:.88rem;margin:0">Dernière mise à jour : '+esc(when)+' · actualisation automatique toutes les 60 s. <button class="minibtn" type="button" id="srvRefresh">Actualiser maintenant</button></p>';
+    + '<p style="color:var(--muted);font-size:.88rem;margin:0">Dernière mise à jour : '+esc(when)+' · actualisation automatique toutes les 60 s.'+(serverUsed ? ' · Serveur utilisé : <b>'+esc(serverUsed.label)+'</b> <span class="mono">'+esc(serverUsed.url)+'</span>' : '')+' <button class="minibtn" type="button" id="srvRefresh">Actualiser maintenant</button></p>';
   var rb = $("srvRefresh"); if(rb) rb.addEventListener("click",function(){ loadServerSubs(); });
 
   /* Totaux, par devise (totals_by_currency) — jamais additionnés entre devises */
@@ -1682,18 +1771,63 @@ function renderServerSubs(subs, status){
 }
 function renderServerSubsError(){
   var el = $("srvSubStatus"); if(!el) return;
-  el.innerHTML = '<p class="srvmsg">Serveur injoignable pour le suivi des abonnements : aucun chiffre affiché plutôt qu\'un chiffre inventé. Nouvel essai automatique dans 60 s. <button class="minibtn" type="button" id="srvRefresh">Réessayer</button></p>';
+  el.innerHTML = '<p class="srvmsg">Serveurs principal et de secours injoignables pour le suivi des abonnements : aucun chiffre affiché plutôt qu\'un chiffre inventé. Nouvel essai automatique dans 60 s. <button class="minibtn" type="button" id="srvRefresh">Réessayer</button></p>';
   var rb = $("srvRefresh"); if(rb) rb.addEventListener("click",function(){ loadServerSubs(); });
+  setSubsConnector("bad","Principal et secours injoignables lors du dernier essai — nouvel essai automatique toutes les 60 s.","Aucun");
+}
+/* Panneau Connecteurs : ligne « Abonnements des 6 applications » */
+function setSubsConnector(stateKind, detail, serverLabel){
+  var dot = $("connSubsDot"), det = $("connSubsDetail"), srv = $("connSubsServer");
+  if(dot) dot.className = "cdot" + (stateKind==="ok" ? " ok" : stateKind==="bad" ? " bad" : "");
+  if(det && detail) det.textContent = detail;
+  if(srv && serverLabel) srv.textContent = serverLabel;
+}
+/* Panneau Connecteurs : PayPal — serveur principal uniquement, jamais le secours.
+   L'état vient de /api/health du principal (champ paypal_configured) ;
+   si le serveur ne l'indique pas, on le dit au lieu de l'inventer. */
+function checkPaypalConnector(){
+  var dot = $("connPaypalDot"), det = $("connPaypalDetail");
+  if(!det) return;
+  fetchTimeout(GATEWAY+"/api/health", {method:"GET"}, 7000).then(function(r){
+    if(!r.ok) throw new Error("http "+r.status);
+    return r.json();
+  }).then(function(data){
+    if(data && data.paypal_configured === true){
+      if(dot) dot.className = "cdot ok";
+      det.textContent = "PayPal configuré sur le serveur principal — les paiements via le serveur passent par lui. Aucune bascule vers le secours pour ce connecteur.";
+    } else if(data && data.paypal_configured === false){
+      if(dot) dot.className = "cdot bad";
+      det.textContent = "Serveur principal joignable, mais PayPal n'y est pas configuré. Aucune bascule vers le secours pour ce connecteur.";
+    } else {
+      if(dot) dot.className = "cdot";
+      det.textContent = "Serveur principal joignable, mais son état PayPal n'est pas indiqué dans sa réponse — rien n'est supposé ici. Aucune bascule vers le secours pour ce connecteur.";
+    }
+  }).catch(function(){
+    if(dot) dot.className = "cdot bad";
+    det.textContent = "Serveur principal injoignable : PayPal (via le serveur) est indisponible — ce connecteur ne bascule pas vers le serveur de secours.";
+  });
 }
 function loadServerSubs(){
-  var pSubs = fetchTimeout(GATEWAY+"/api/subscriptions",{method:"GET"},9000).then(function(r){
-    if(!r.ok) throw new Error("http "+r.status); return r.json();
+  /* Multi-connecteur : principal d'abord, secours si le principal ne
+     répond pas — pour les abonnements comme pour l'état des applications. */
+  var subsServer = null, statusServer = null;
+  var pSubs = fetchJsonFailover("/api/subscriptions", 9000).then(function(out){
+    subsServer = out.server; return out.data;
   });
-  var pStatus = fetchTimeout(GATEWAY+"/api/apps/status",{method:"GET"},9000).then(function(r){
-    if(!r.ok) throw new Error("http "+r.status); return r.json();
+  var pStatus = fetchJsonFailover("/api/apps/status", 9000).then(function(out){
+    statusServer = out.server; return out.data;
   }).catch(function(){ return null; });
   Promise.all([pSubs, pStatus]).then(function(res){
-    renderServerSubs(res[0], res[1]);
+    var used = subsServer || statusServer;
+    if(used) noteServerUsed(used);
+    renderServerSubs(res[0], res[1], used);
+    if(used){
+      setSubsConnector("ok",
+        used.id === "secours"
+          ? "Le serveur principal n'a pas répondu : bascule automatique sur le serveur de secours, qui fournit le suivi des abonnements et l'état des applications."
+          : "Suivi des abonnements et état des applications fournis par le serveur principal.",
+        used.label);
+    }
   }).catch(function(){ renderServerSubsError(); });
 }
 
@@ -1706,7 +1840,11 @@ $("mMonth").value = curMonthKey();
 if($("rDate")) $("rDate").value = now.toISOString().slice(0,10);
 renderDash(); renderLines(); renderBusiness(); renderMonthly();
 loadServerSubs();
+checkPaypalConnector();
 setInterval(loadServerSubs, 60000);
+setInterval(checkPaypalConnector, 60000);
+var connRefreshBtn = $("connRefresh");
+if(connRefreshBtn) connRefreshBtn.addEventListener("click",function(){ loadServerSubs(); checkPaypalConnector(); testGateway(true).catch(function(){}); toast("Connecteurs revérifiés"); });
 addMsg("Bonjour, et bienvenue dans le compte de gestion de The Fame Corporation. Business Ultimum gère ici les deux divisions : Fame Software (clients, projets, facturation et analyse mensuelle des abonnements) et R3R Production (artistes, projets et paiements rentrés manuellement, calculés mois par mois). Mode réel uniquement : aucune donnée d'exemple, aucune simulation — tout démarre à zéro. Demandez-moi le bilan des divisions, l'analyse des abonnements du mois ou le calcul des paiements R3R du mois.","omega");
 })();
 </script>
