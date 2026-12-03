@@ -272,6 +272,11 @@
     </style>
   </head>
   <body>
+    <noscript>
+      <div style="max-width:1180px;margin:0 auto;padding:16px">
+        <div class="sessionwarn" role="alert"><b>JavaScript est désactivé.</b> Business Ultimum a besoin de JavaScript pour fonctionner : tableau de bord, clients, devis et factures, projets et suivi des abonnements sont calculés et affichés par la page elle-même. Activez JavaScript dans votre navigateur, puis rechargez la page.</div>
+      </div>
+    </noscript>
     <div class="wrap">
 
       <div class="strip">
@@ -284,10 +289,10 @@
       </div>
 
       <div class="sessionwarn" role="note" style="margin-top:14px">
-        <b>Attention — données perdues à la fermeture :</b> tout ce que vous saisissez dans cette page (clients, factures, projets, abonnements, paiements) n'est conservé que le temps de la session, en mémoire dans votre navigateur. Rien n'est enregistré sur un serveur : à la fermeture de la page, les données saisies sont perdues. Téléchargez vos devis et factures importants avant de fermer.
+        <b>Sauvegarde locale immédiate :</b> vos clients, vos factures et vos projets sont enregistrés dès la saisie dans le stockage local de ce navigateur et retrouvés à la réouverture de la page — plus rien de ces trois listes n'est perdu à la fermeture. La page tente en plus de les synchroniser avec le serveur (endpoints /api/bu/…) quand ils existent ; sinon, la copie locale fait foi. Les abonnements et paiements saisis à la main dans l'onglet mensuel restent, eux, limités à la session : téléchargez vos devis et factures importants en plus de la sauvegarde locale.
       </div>
       <div class="sessionwarn" role="note" style="background:var(--accent-soft)">
-        Vos données sont stockées dans ce navigateur uniquement — les comptes clients multi-utilisateurs avec sauvegarde serveur ne sont pas encore ouverts.
+        Vos données sont sauvegardées dans ce navigateur, avec synchronisation au serveur tentée quand ses endpoints répondent — les comptes clients multi-utilisateurs ne sont pas encore ouverts.
       </div>
 
       <nav class="tabs" role="tablist" aria-label="Sections">
@@ -466,7 +471,7 @@
         <div class="card" style="margin-bottom:14px">
           <span class="divtag fs">Fame Software · suivi serveur</span>
           <h2>Abonnements des 6 applications</h2>
-          <p style="color:var(--muted);font-size:.92rem;margin:0 0 10px">Chiffres lus automatiquement sur le serveur de Fame Software et mis à jour toutes les 60 secondes : abonnés, MRR et encaissé de chaque application — toujours séparés par devise (CAD, EUR, USD, jamais additionnés) — paliers tarifaires publiés et état en direct de chaque application.</p>
+          <p style="color:var(--muted);font-size:.92rem;margin:0 0 10px">Chiffres lus automatiquement sur le serveur de Fame Software et vérifiés toutes les 60 secondes quand l'onglet est visible (données gardées en cache 5 minutes) : abonnés, MRR et encaissé de chaque application — toujours séparés par devise (CAD, EUR, USD, jamais additionnés) — paliers tarifaires publiés et état en direct de chaque application.</p>
           <div id="srvSubStatus"><p style="color:var(--muted);margin:0">Connexion au serveur…</p></div>
           <div id="srvTotals"></div>
           <div class="srvgrid" id="srvApps"></div>
@@ -511,7 +516,7 @@
                 <div class="field"><label for="sStart">Début de l'abonnement</label><input id="sStart" type="date" /></div>
               </div>
               <button class="btn" type="submit">Ajouter l'abonnement</button>
-              <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Saisie manuelle, session en cours : ces abonnements-ci restent locaux à votre session. Le suivi automatique des abonnements des 6 applications est dans la section « Abonnements des 6 applications » en haut de cet onglet, lue sur le serveur toutes les 60 secondes. Marquez chaque abonnement « payé » pour le mois analysé à mesure que les paiements rentrent.</p>
+              <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Saisie manuelle, session en cours : ces abonnements-ci restent locaux à votre session. Le suivi automatique des abonnements des 6 applications est dans la section « Abonnements des 6 applications » en haut de cet onglet, lue sur le serveur toutes les 60 secondes quand l'onglet est visible (cache de 5 minutes). Marquez chaque abonnement « payé » pour le mois analysé à mesure que les paiements rentrent.</p>
             </form>
           </div>
 
@@ -817,7 +822,7 @@
             <h2>Ce qu'il faut brancher pour la production multi-clients</h2>
             <ul class="checklist">
               <li><span class="mark todo">!</span><span><b>Comptes et connexion par entreprise</b> — cette page n'a pas de serveur : pas d'identifiant, pas de mot de passe, pas d'espace permanent par client.</span></li>
-              <li><span class="mark todo">!</span><span><b>Base de données isolée et sauvegardée</b> — ici, les données vivent le temps de la session seulement et disparaissent à la fermeture. Un client réel a besoin qu'elles persistent, séparées par entreprise.</span></li>
+              <li><span class="mark todo">!</span><span><b>Base de données isolée par entreprise</b> — clients, factures et projets sont maintenant sauvegardés localement dans le navigateur et synchronisés vers le serveur quand ses endpoints /api/bu/ existent. Il reste à isoler ces données par entreprise cliente côté serveur pour la production multi-clients.</span></li>
               <li><span class="mark todo">!</span><span><b>Encaissement intégré</b> — le paiement reste manuel (document + coordonnées). Un lien de paiement branché demande un processeur configuré côté serveur.</span></li>
               <li><span class="mark ok">✓</span><span><b>OMEGA AI sur le serveur Cloudflare</b> — l'assistant répond maintenant en direct via fame-server.thastevefame.workers.dev (endpoint « ask », voir onglet OMEGA AI) ; le mode local reste le secours si le serveur ne répond pas.</span></li>
             </ul>
@@ -835,9 +840,9 @@
           <div class="card">
             <h2>Vos données saisies restent sur votre appareil</h2>
             <ul class="checklist">
-              <li><span class="mark ok">✓</span><span><b>Session seulement, rien d'enregistré</b> — clients, factures, projets, abonnements et paiements que vous saisissez vivent uniquement en mémoire, dans votre navigateur, le temps de la session. Ils sont perdus à la fermeture de la page.</span></li>
-              <li><span class="mark ok">✓</span><span><b>Aucun envoi vers un serveur d'affaires</b> — cette page n'a pas de base de données : vos listes de clients, vos montants et vos documents ne sont transmis à aucun serveur de gestion.</span></li>
-              <li><span class="mark ok">✓</span><span><b>Aucun stockage local ni traceur</b> — la page n'utilise ni localStorage, ni cookies de suivi, ni outil d'analyse d'audience. Rien de ce que vous saisissez n'est déposé sur votre appareil après la session.</span></li>
+              <li><span class="mark ok">✓</span><span><b>Sauvegarde locale immédiate</b> — clients, factures et projets sont enregistrés dans le stockage local de votre navigateur dès la saisie et retrouvés à la réouverture de la page. Les abonnements et paiements saisis à la main dans l'onglet mensuel restent, eux, limités à la session.</span></li>
+              <li><span class="mark ok">✓</span><span><b>Synchronisation serveur tentée, repli local</b> — la page tente d'envoyer clients, factures et projets aux endpoints du serveur (/api/bu/clients, /api/bu/invoices, /api/bu/projects) et de relire ce qu'il contient au démarrage. Si ces endpoints n'existent pas ou si le serveur ne répond pas, rien n'est perdu : la copie locale fait foi.</span></li>
+              <li><span class="mark ok">✓</span><span><b>Stockage local fonctionnel seulement, aucun traceur</b> — le stockage local du navigateur ne sert qu'à vos clients, factures et projets. Aucun cookie de suivi, aucun outil d'analyse d'audience.</span></li>
               <li><span class="mark ok">✓</span><span><b>Documents générés chez vous</b> — le devis ou la facture téléchargé est produit dans votre navigateur. Le bouton « Envoyer par courriel » ouvre votre propre messagerie : c'est vous qui envoyez, la page n'envoie rien elle-même.</span></li>
             </ul>
           </div>
@@ -846,16 +851,16 @@
             <ul class="checklist">
               <li><span class="mark todo">!</span><span><b>Test du serveur Cloudflare (OMEGA AI)</b> — la page contacte fame-server.thastevefame.workers.dev pour vérifier s'il répond. Ce test ne contient aucune de vos données d'affaires.</span></li>
               <li><span class="mark todo">!</span><span><b>Questions à l'assistant OMEGA AI</b> — quand vous posez une question dans l'onglet OMEGA AI, le texte de cette question est envoyé à l'endpoint « ask » du serveur Cloudflare. Vos clients, factures et montants ne sont pas joints à l'envoi. Si le serveur Cloudflare ne répond pas, la réponse est calculée localement, sans aucun envoi de vos données.</span></li>
-              <li><span class="mark todo">!</span><span><b>Suivi des abonnements des 6 applications</b> — l'onglet mensuel interroge le serveur toutes les 60 secondes pour lire les abonnements et l'état des applications. C'est une lecture seule : aucune de vos données saisies n'est envoyée.</span></li>
+              <li><span class="mark todo">!</span><span><b>Suivi des abonnements des 6 applications</b> — l'onglet mensuel interroge le serveur toutes les 60 secondes quand l'onglet est visible (cache de 5 minutes) pour lire les abonnements et l'état des applications. C'est une lecture seule : aucune de vos données saisies n'est envoyée par ce suivi.</span></li>
               <li><span class="mark ok">✓</span><span><b>Montants affichés d'office</b> — seuls deux chiffres sont inscrits dans la page avant toute saisie : les encaissements R3R Production déclarés par Steve, 72,80 € (novembre 2026) et 29,24 € (décembre 2026). Tout le reste démarre à zéro et ne vient que de vos saisies.</span></li>
             </ul>
-            <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0">Conséquence pratique : tant qu'aucun serveur de production n'est branché, personne d'autre que vous ne peut voir ce que vous saisissez ici — mais rien n'est sauvegardé non plus. La persistance des données, avec des comptes séparés par entreprise, est l'étape serveur décrite dans « Espace clients réels ».</p>
+            <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0">Conséquence pratique : vos clients, factures et projets survivent à la fermeture de la page, sur cet appareil, et remontent vers le serveur quand ses endpoints existent. La persistance multi-appareils, avec des comptes séparés par entreprise, reste l'étape serveur décrite dans « Espace clients réels ».</p>
           </div>
         </div>
       </section>
 
       <footer>
-        Business Ultimum · compte de gestion de The Fame Corporation — divisions Fame Software et R3R Production. Mode réel uniquement, aucune simulation : clients, projets et factures démarrent à zéro, les abonnements Fame Software sont analysés mois par mois et les paiements R3R Production sont calculés à partir de vos saisies manuelles mensuelles. Dans cette page, les données sont conservées uniquement le temps de la session et rien n'est conservé après fermeture ; la persistance demande l'infrastructure serveur décrite dans « Espace clients réels ». L'assistant OMEGA AI répond en direct via le nouveau serveur Cloudflare (fame-server.thastevefame.workers.dev) ; si le serveur ne répond pas, il fonctionne en mode local à partir des données réelles saisies.
+        Business Ultimum · compte de gestion de The Fame Corporation — divisions Fame Software et R3R Production. Mode réel uniquement, aucune simulation : clients, projets et factures démarrent à zéro, les abonnements Fame Software sont analysés mois par mois et les paiements R3R Production sont calculés à partir de vos saisies manuelles mensuelles. Dans cette page, clients, factures et projets sont sauvegardés localement dans le navigateur dès la saisie (et synchronisés au serveur quand ses endpoints répondent) ; les abonnements et paiements saisis à la main restent limités à la session. L'assistant OMEGA AI répond en direct via le nouveau serveur Cloudflare (fame-server.thastevefame.workers.dev) ; si le serveur ne répond pas, il fonctionne en mode local à partir des données réelles saisies.
       </footer>
     </div>
     <div class="toast" id="toast" role="status"></div>
@@ -935,6 +940,60 @@ var DIVISIONS = {
 function divOf(item){ return (item && DIVISIONS[item.division]) ? item.division : "corporation"; }
 function divShort(item){ return DIVISIONS[divOf(item)].short; }
 function divPill(item){ return '<span class="pill div div-'+DIVISIONS[divOf(item)].cls+'">'+esc(divShort(item))+'</span>'; }
+
+/* ---------- Persistance clients / factures / projets ----------
+   Sauvegarde locale immédiate : chaque ajout ou modification est écrit
+   sur-le-champ dans le stockage local du navigateur, donc rien de ces
+   trois listes n'est perdu à la fermeture de la page. En plus, chaque
+   enregistrement est envoyé aux endpoints serveur D1 (/api/bu/clients,
+   /api/bu/invoices, /api/bu/projects) quand ils existent — principal
+   d'abord, secours ensuite ; si le serveur ne répond pas ou si les
+   endpoints n'existent pas encore, la copie locale reste la référence.
+   Au démarrage, les données du serveur (s'il en a) sont fusionnées avec
+   la copie locale, sans jamais l'écraser. */
+var LS_KEY = "business-ultimum.v1";
+function saveLocal(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({ clients:state.clients, invoices:state.invoices, projects:state.projects }));
+  }catch(e){ /* stockage indisponible (navigation privée…) : la session continue en mémoire */ }
+}
+function loadLocal(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return;
+    var d = JSON.parse(raw);
+    if(!d) return;
+    if(Array.isArray(d.clients)) state.clients = d.clients;
+    if(Array.isArray(d.invoices)) state.invoices = d.invoices;
+    if(Array.isArray(d.projects)) state.projects = d.projects;
+  }catch(e){}
+}
+function buSync(kind, item){
+  /* Tentative d'enregistrement côté serveur (D1). Échec silencieux :
+     la sauvegarde locale, déjà faite, fait foi. */
+  try{
+    fetchFailover("/api/bu/"+kind, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(item) }, 6000, false)
+      .then(function(out){ if(out.res && out.res.ok) noteServerUsed(out.server); })
+      .catch(function(){});
+  }catch(e){}
+}
+function buLoadFromServer(){
+  ["clients","invoices","projects"].forEach(function(kind){
+    fetchJsonFailover("/api/bu/"+kind, 6000).then(function(out){
+      var arr = Array.isArray(out.data) ? out.data : (out.data && out.data[kind]);
+      if(!Array.isArray(arr) || !arr.length) return;
+      var seen = {};
+      state[kind].forEach(function(x){ seen[JSON.stringify(x)] = true; });
+      var added = false;
+      arr.forEach(function(x){ var k = JSON.stringify(x); if(!seen[k]){ state[kind].push(x); added = true; } });
+      if(added){
+        saveLocal(); renderDash();
+        if(lazyRendered.clients) renderClients();
+        if(lazyRendered.projects) renderProjects();
+      }
+    }).catch(function(){ /* endpoints absents ou serveur injoignable : la copie locale fait foi */ });
+  });
+}
 
 /* ---------- Mensuel : helpers ---------- */
 function curMonthKey(){ return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"); }
@@ -1271,7 +1330,9 @@ $("clientForm").addEventListener("submit",function(e){
   e.preventDefault();
   var name = $("cName").value.trim(); if(!name) return;
   var cdiv = $("cDivision").value;
-  state.clients.push({name:name, contact:$("cContact").value.trim(), email:$("cEmail").value.trim(), sector:$("cSector").value.trim(), division:cdiv, billed:0, open:0});
+  var newClient = {name:name, contact:$("cContact").value.trim(), email:$("cEmail").value.trim(), sector:$("cSector").value.trim(), division:cdiv, billed:0, open:0};
+  state.clients.push(newClient);
+  saveLocal(); buSync("clients", newClient);
   state.activity.unshift({when:"À l'instant", what:"Nouveau client ("+DIVISIONS[cdiv].label+") : "+name});
   e.target.reset(); renderClients(); renderDash(); toast("Client ajouté : "+name);
 });
@@ -1298,6 +1359,7 @@ function renderProjects(){
     b.addEventListener("click",function(){
       var p = state.projects[+b.getAttribute("data-adv")];
       p.stage++;
+      saveLocal(); buSync("projects", p);
       state.activity.unshift({when:"À l'instant", what:"Projet « "+p.title+" » → "+STAGES[p.stage]});
       renderProjects(); renderDash();
     });
@@ -1307,7 +1369,9 @@ $("projectForm").addEventListener("submit",function(e){
   e.preventDefault();
   var t = $("pTitle").value.trim(); if(!t) return;
   var pdiv = $("pDivision").value;
-  state.projects.push({title:t, desc:$("pDesc").value.trim(), client:$("pClient").value, division:pdiv, stage:0});
+  var newProject = {title:t, desc:$("pDesc").value.trim(), client:$("pClient").value, division:pdiv, stage:0};
+  state.projects.push(newProject);
+  saveLocal(); buSync("projects", newProject);
   state.activity.unshift({when:"À l'instant", what:"Nouveau projet ("+DIVISIONS[pdiv].label+") : "+t});
   e.target.reset(); renderProjects(); renderDash(); toast("Projet créé : "+t);
 });
@@ -1400,9 +1464,11 @@ $("saveQuote").addEventListener("click",function(){
   var d = quoteData();
   if(!d.client){ toast("Ajoutez d'abord un client réel dans la section Clients"); return; }
   if(!d.lines.some(function(l){return l.desc.trim() && (l.qty*l.price)>0;})){ toast("Ajoutez au moins une ligne réelle avec un montant"); return; }
-  state.invoices.unshift({id:(d.type==="Facture"?"F-":"D-")+d.number, client:d.client, division:d.division, amount:Math.round(d.total), status:"wait", due: now.toISOString().slice(0,10)});
+  var newInvoice = {id:(d.type==="Facture"?"F-":"D-")+d.number, client:d.client, division:d.division, amount:Math.round(d.total), status:"wait", due: now.toISOString().slice(0,10)};
+  state.invoices.unshift(newInvoice);
   var cl = state.clients.find(function(c){return c.name===d.client;});
   if(cl){ cl.billed = (cl.billed||0) + Math.round(d.total); cl.open = (cl.open||0) + 1; }
+  saveLocal(); buSync("invoices", newInvoice); if(cl) buSync("clients", cl);
   state.activity.unshift({when:"À l'instant", what:d.type+" "+d.number+" ("+DIVISIONS[d.division].label+") créé pour "+d.client+" — "+fmt.format(d.total)});
   renderClients(); renderDash(); toast(d.type+" ajouté au tableau de bord");
 });
@@ -1706,18 +1772,18 @@ function srvCurLines(byCur, fallbackCur){
     return html || '<div class="srow"><span>'+esc(c)+'</span><b class="mono">0</b></div>';
   }).join("");
 }
-function renderServerSubs(subs, status, serverUsed){
+function renderServerSubs(subs, status, serverUsed, fetchedAt){
   var box = $("srvApps"); if(!box) return;
   var statusBySlug = {};
   if(status && status.apps) status.apps.forEach(function(a){ statusBySlug[a.slug] = a; });
-  var when = new Date().toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  var when = new Date(fetchedAt || Date.now()).toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   var head = "";
   if(subs && subs.has_data === false && subs.message){
     head = '<p class="srvmsg">'+esc(subs.message)+'</p>';
   }
   $("srvSubStatus").innerHTML = head
-    + '<p style="color:var(--muted);font-size:.88rem;margin:0">Dernière mise à jour : '+esc(when)+' · actualisation automatique toutes les 60 s.'+(serverUsed ? ' · Serveur utilisé : <b>'+esc(serverUsed.label)+'</b> <span class="mono">'+esc(serverUsed.url)+'</span>' : '')+' <button class="minibtn" type="button" id="srvRefresh">Actualiser maintenant</button></p>';
-  var rb = $("srvRefresh"); if(rb) rb.addEventListener("click",function(){ loadServerSubs(); });
+    + '<p style="color:var(--muted);font-size:.88rem;margin:0">Dernière mise à jour : '+esc(when)+' · vérification toutes les 60 s quand l\'onglet est visible, données gardées en cache 5 minutes.'+(serverUsed ? ' · Serveur utilisé : <b>'+esc(serverUsed.label)+'</b> <span class="mono">'+esc(serverUsed.url)+'</span>' : '')+' <button class="minibtn" type="button" id="srvRefresh">Actualiser maintenant</button></p>';
+  var rb = $("srvRefresh"); if(rb) rb.addEventListener("click",function(){ loadServerSubs(true); });
 
   /* Totaux, par devise (totals_by_currency) — jamais additionnés entre devises */
   var totals = (subs && subs.totals_by_currency) || {};
@@ -1772,7 +1838,7 @@ function renderServerSubs(subs, status, serverUsed){
 function renderServerSubsError(){
   var el = $("srvSubStatus"); if(!el) return;
   el.innerHTML = '<p class="srvmsg">Serveurs principal et de secours injoignables pour le suivi des abonnements : aucun chiffre affiché plutôt qu\'un chiffre inventé. Nouvel essai automatique dans 60 s. <button class="minibtn" type="button" id="srvRefresh">Réessayer</button></p>';
-  var rb = $("srvRefresh"); if(rb) rb.addEventListener("click",function(){ loadServerSubs(); });
+  var rb = $("srvRefresh"); if(rb) rb.addEventListener("click",function(){ loadServerSubs(true); });
   setSubsConnector("bad","Principal et secours injoignables lors du dernier essai — nouvel essai automatique toutes les 60 s.","Aucun");
 }
 /* Panneau Connecteurs : ligne « Abonnements des 6 applications » */
@@ -1807,7 +1873,16 @@ function checkPaypalConnector(){
     det.textContent = "Serveur principal injoignable : PayPal (via le serveur) est indisponible — ce connecteur ne bascule pas vers le serveur de secours.";
   });
 }
-function loadServerSubs(){
+/* Cache page des abonnements : 5 minutes. Dans ce délai, un nouvel appel
+   à loadServerSubs réaffiche les dernières données reçues sans repasser
+   par le réseau ; les boutons d'actualisation forcent un vrai rechargement. */
+var SUBS_CACHE_MS = 5*60*1000;
+var subsCache = null; /* { at, subs, status, server } */
+function loadServerSubs(force){
+  if(!force && subsCache && (Date.now()-subsCache.at) < SUBS_CACHE_MS){
+    renderServerSubs(subsCache.subs, subsCache.status, subsCache.server, subsCache.at);
+    return;
+  }
   /* Multi-connecteur : principal d'abord, secours si le principal ne
      répond pas — pour les abonnements comme pour l'état des applications. */
   var subsServer = null, statusServer = null;
@@ -1820,7 +1895,8 @@ function loadServerSubs(){
   Promise.all([pSubs, pStatus]).then(function(res){
     var used = subsServer || statusServer;
     if(used) noteServerUsed(used);
-    renderServerSubs(res[0], res[1], used);
+    subsCache = { at:Date.now(), subs:res[0], status:res[1], server:used };
+    renderServerSubs(res[0], res[1], used, subsCache.at);
     if(used){
       setSubsConnector("ok",
         used.id === "secours"
@@ -1838,13 +1914,24 @@ function loadServerSubs(){
    de l'onglet OMEGA AI (ou via les boutons Tester / Retester). */
 $("mMonth").value = curMonthKey();
 if($("rDate")) $("rDate").value = now.toISOString().slice(0,10);
+loadLocal();
 renderDash(); renderLines(); renderBusiness(); renderMonthly();
+buLoadFromServer();
 loadServerSubs();
 checkPaypalConnector();
-setInterval(loadServerSubs, 60000);
-setInterval(checkPaypalConnector, 60000);
+/* Performance temps réel : onglet caché (document.hidden), aucun appel
+   réseau — les vérifications de 60 s sont suspendues. Au retour au premier
+   plan (visibilitychange), reprise immédiate : le cache de 5 minutes des
+   abonnements évite tout appel si les données sont encore fraîches. */
+setInterval(function(){ if(!document.hidden) loadServerSubs(); }, 60000);
+setInterval(function(){ if(!document.hidden) checkPaypalConnector(); }, 60000);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden) return;
+  loadServerSubs();
+  checkPaypalConnector();
+});
 var connRefreshBtn = $("connRefresh");
-if(connRefreshBtn) connRefreshBtn.addEventListener("click",function(){ loadServerSubs(); checkPaypalConnector(); testGateway(true).catch(function(){}); toast("Connecteurs revérifiés"); });
+if(connRefreshBtn) connRefreshBtn.addEventListener("click",function(){ loadServerSubs(true); checkPaypalConnector(); testGateway(true).catch(function(){}); toast("Connecteurs revérifiés"); });
 addMsg("Bonjour, et bienvenue dans le compte de gestion de The Fame Corporation. Business Ultimum gère ici les deux divisions : Fame Software (clients, projets, facturation et analyse mensuelle des abonnements) et R3R Production (artistes, projets et paiements rentrés manuellement, calculés mois par mois). Mode réel uniquement : aucune donnée d'exemple, aucune simulation — tout démarre à zéro. Demandez-moi le bilan des divisions, l'analyse des abonnements du mois ou le calcul des paiements R3R du mois.","omega");
 })();
 </script>
