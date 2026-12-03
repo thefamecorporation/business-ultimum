@@ -62,9 +62,6 @@
         padding:12px 16px; margin-bottom:14px; font-size:.98rem; font-weight:600; }
       .sessionwarn b{ color:var(--warn); }
       .lede{ color:var(--muted); margin:0 0 18px; max-width:62ch; }
-      .demo-note{ display:inline-block; font-size:.8rem; font-weight:600; color:var(--warn);
-        background:var(--warn-soft); border-radius:6px; padding:3px 9px; margin-bottom:12px; }
-
       /* KPI cards */
       .kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
       @media (max-width:900px){ .kpis{ grid-template-columns:repeat(2,1fr); } }
@@ -281,7 +278,7 @@
 
       <div class="strip">
         <span class="date" id="todayLine">—</span>
-        <span class="conn" id="connPill">
+        <span class="conn">
           <span class="dot" id="connDot"></span>
           <span id="connText">OMEGA AI · connexion non testée</span>
           <button type="button" id="connTest">Tester</button>
@@ -433,7 +430,7 @@
           </div>
         </div>
 
-        <div class="card" style="margin-bottom:14px" id="connectorsPanel">
+        <div class="card" style="margin-bottom:14px">
           <h2>Connecteurs</h2>
           <p style="color:var(--muted);font-size:.92rem;margin:0 0 6px">Multi-connecteur : les appels serveur essaient d'abord le serveur <b>principal</b>, puis le serveur de <b>secours</b> si le principal ne répond pas. Le serveur réellement utilisé est affiché ci-dessous et dans le suivi des abonnements.</p>
           <p style="font-size:.92rem;margin:0 0 4px" id="activeServerLine" role="status" aria-live="polite">Serveur utilisé : <b>non vérifié pour l'instant</b></p>
@@ -455,10 +452,10 @@
               <div class="cserver"><span>Serveur</span><b>Principal uniquement</b></div>
             </div>
             <div class="connrow">
-              <span class="cdot local" id="connR3rDot"></span>
+              <span class="cdot local"></span>
               <div class="cbody">
                 <div class="cname">R3R Production</div>
-                <div class="cdetail" id="connR3rDetail">Paiements rentrés manuellement et calculés dans cette page — aucun envoi au serveur, donc aucune bascule nécessaire. L'argent du label passe par PayPal.</div>
+                <div class="cdetail">Paiements rentrés manuellement et calculés dans cette page — aucun envoi au serveur, donc aucune bascule nécessaire. L'argent du label passe par PayPal.</div>
               </div>
               <div class="cserver"><span>Mode</span><b>Local (saisies)</b></div>
             </div>
@@ -579,7 +576,7 @@
 
       <!-- ============ DASHBOARD ============ -->
       <section class="panel" id="panel-dash">
-        <div class="bizbar" id="bizBar">
+        <div class="bizbar">
           <span>Entreprise active :</span> <b id="bizNameDisplay">Aucune entreprise configurée</b>
           <span style="color:var(--muted)" id="bizMetaDisplay">Configurez le profil dans « Espace clients réels » — chaque entreprise cliente aura son propre espace isolé.</span>
         </div>
@@ -762,7 +759,7 @@
             <div class="btnrow">
               <button class="btn secondary small" type="button" id="retestBtn">Retester la connexion</button>
             </div>
-            <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0" id="stGatewayNote" role="status" aria-live="polite">Statut du serveur Cloudflare : <b>non testé pour l'instant</b>. Il sera vérifié depuis votre appareil à la première ouverture de cet onglet (résultat gardé 5 minutes, boutons pour retester). En attendant un test, l'assistant fonctionne en mode local à partir de vos données réelles saisies.</p>
+            <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0" id="stServerNote" role="status" aria-live="polite">Statut du serveur Cloudflare : <b>non testé pour l'instant</b>. Il sera vérifié depuis votre appareil à la première ouverture de cet onglet (résultat gardé 5 minutes, boutons pour retester). En attendant un test, l'assistant fonctionne en mode local à partir de vos données réelles saisies.</p>
           </div>
         </div>
       </section>
@@ -868,11 +865,11 @@
 <script>
 (function(){
 "use strict";
-var GATEWAY = "https://fame-server.thastevefame.workers.dev";
-var GATEWAY_BACKUP = "https://fame-server-backup.thastevefame.workers.dev";
+var SERVER = "https://fame-server.thastevefame.workers.dev";
+var SERVER_BACKUP = "https://fame-server-backup.thastevefame.workers.dev";
 var SERVERS = [
-  { id:"principal", label:"Principal", url:GATEWAY },
-  { id:"secours", label:"Secours", url:GATEWAY_BACKUP }
+  { id:"principal", label:"Principal", url:SERVER },
+  { id:"secours", label:"Secours", url:SERVER_BACKUP }
 ];
 var lastServerUsed = null; /* { id, label, url } du dernier appel serveur réussi */
 var fmt = new Intl.NumberFormat("fr-CA",{style:"currency",currency:"CAD"});
@@ -892,7 +889,7 @@ function ensureTabRendered(name){
   if(name==="monthly"){ renderMonthly(); }
   if(name==="clients" && !lazyRendered.clients){ lazyRendered.clients = true; renderClients(); }
   if(name==="projects" && !lazyRendered.projects){ lazyRendered.projects = true; renderProjects(); }
-  if(name==="omega"){ testGateway(false).catch(function(){}); }
+  if(name==="omega"){ testServer(false).catch(function(){}); }
 }
 function activateTab(name){
   tabs.forEach(function(t){ t.setAttribute("aria-selected", t.getAttribute("data-tab")===name ? "true" : "false"); });
@@ -1474,9 +1471,8 @@ $("saveQuote").addEventListener("click",function(){
 });
 
 /* ---------- OMEGA AI : connexion ---------- */
-var askWorks = false, reachOk = false;
-var gatewayTestCache = { at:0, reachOk:null };
-var GATEWAY_CACHE_MS = 5*60*1000;
+var serverTestCache = { at:0, reachOk:null };
+var SERVER_CACHE_MS = 5*60*1000;
 function setConn(dotClass, text){ $("connDot").className = "dot "+dotClass; $("connText").textContent = text; }
 function fetchTimeout(url, opts, ms){
   return new Promise(function(resolve,reject){
@@ -1518,8 +1514,8 @@ function noteServerUsed(srv){
   var line = $("activeServerLine");
   if(line) line.innerHTML = "Serveur utilisé : <b>"+esc(srv.label)+"</b> <span class='mono' style='font-size:.82rem'>"+esc(srv.url)+"</span>";
 }
-function setGatewayNote(kind, at){
-  var el = $("stGatewayNote"); if(!el) return;
+function setServerNote(kind, at){
+  var el = $("stServerNote"); if(!el) return;
   var when = at ? new Date(at).toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "";
   if(kind==="testing"){
     el.innerHTML = "Statut du serveur Cloudflare : <b>test en cours…</b> Vérification depuis votre appareil en ce moment (GET /api/health). En attendant le résultat, l'assistant reste en mode local.";
@@ -1529,45 +1525,43 @@ function setGatewayNote(kind, at){
     el.innerHTML = "Statut du serveur Cloudflare : <b>injoignable</b> — dernière vérification à "+esc(when)+" depuis votre appareil (résultat gardé 5 minutes, boutons pour retester). Tant qu'il reste injoignable, l'assistant fonctionne en mode local et vous le dit.";
   }
 }
-function testGateway(force){
+function testServer(force){
   /* Résultat mis en cache 5 minutes : une réouverture de l'onglet OMEGA AI
      dans ce délai réutilise le dernier test, sans nouvel appel réseau.
      Les boutons « Tester » / « Retester » forcent un nouveau test.
      Le test est un vrai GET /api/health : « joignable » seulement si le
      serveur répond HTTP 200 avec un corps JSON { status: "ok" }. */
-  if(!force && gatewayTestCache.at && (Date.now()-gatewayTestCache.at) < GATEWAY_CACHE_MS){
-    if(gatewayTestCache.reachOk){
+  if(!force && serverTestCache.at && (Date.now()-serverTestCache.at) < SERVER_CACHE_MS){
+    if(serverTestCache.reachOk){
       $("stReach").textContent = "Joignable — le serveur répond OK (/api/health)";
       setConn("ok","Serveur joignable — réponses en direct");
-      setGatewayNote("ok", gatewayTestCache.at);
+      setServerNote("ok", serverTestCache.at);
       return Promise.resolve();
     }
     $("stReach").textContent = "Injoignable depuis cet appareil";
     setConn("bad","Serveur injoignable — mode local");
-    setGatewayNote("bad", gatewayTestCache.at);
+    setServerNote("bad", serverTestCache.at);
     return Promise.reject(new Error("unreachable"));
   }
   setConn("", "Serveur Cloudflare · test en cours…");
   $("stReach").textContent = "Test en cours…";
-  setGatewayNote("testing");
+  setServerNote("testing");
   return fetchFailover("/api/health", {method:"GET"}, 7000, false).then(function(out){
     if(!out.res.ok) throw new Error("http "+out.res.status);
     noteServerUsed(out.server);
     return out.res.json();
   }).then(function(data){
     if(!data || data.status !== "ok") throw new Error("health not ok");
-    reachOk = true;
-    gatewayTestCache = { at:Date.now(), reachOk:true };
+    serverTestCache = { at:Date.now(), reachOk:true };
     $("stReach").textContent = "Joignable — le serveur répond OK (/api/health)" + (lastServerUsed ? " · via le serveur "+lastServerUsed.label : "");
     setConn("ok","Serveur joignable — réponses en direct");
-    setGatewayNote("ok", gatewayTestCache.at);
+    setServerNote("ok", serverTestCache.at);
     return data;
   }).catch(function(){
-    reachOk = false;
-    gatewayTestCache = { at:Date.now(), reachOk:false };
+    serverTestCache = { at:Date.now(), reachOk:false };
     $("stReach").textContent = "Injoignable depuis cet appareil";
     setConn("bad","Serveur injoignable — mode local");
-    setGatewayNote("bad", gatewayTestCache.at);
+    setServerNote("bad", serverTestCache.at);
     throw new Error("unreachable");
   });
 }
@@ -1674,7 +1668,6 @@ function askOmega(question){
     delete inFlight[question];
     thinking.remove();
     if(remote){
-      askWorks = true;
       $("stAsk").textContent = "Répond ✓";
       $("stMode").textContent = "En direct (serveur Cloudflare)";
       setConn("ok","Serveur joignable — réponses en direct");
@@ -1694,8 +1687,8 @@ $("chatForm").addEventListener("submit",function(e){
 document.querySelectorAll(".quick button").forEach(function(b){
   b.addEventListener("click",function(){ askOmega(b.getAttribute("data-q")); });
 });
-$("connTest").addEventListener("click",function(){ testGateway(true).catch(function(){}); });
-$("retestBtn").addEventListener("click",function(){ testGateway(true).catch(function(){}); });
+$("connTest").addEventListener("click",function(){ testServer(true).catch(function(){}); });
+$("retestBtn").addEventListener("click",function(){ testServer(true).catch(function(){}); });
 
 /* ---------- Profil d'entreprise cliente ---------- */
 function renderBusiness(){
@@ -1854,7 +1847,7 @@ function setSubsConnector(stateKind, detail, serverLabel){
 function checkPaypalConnector(){
   var dot = $("connPaypalDot"), det = $("connPaypalDetail");
   if(!det) return;
-  fetchTimeout(GATEWAY+"/api/health", {method:"GET"}, 7000).then(function(r){
+  fetchTimeout(SERVER+"/api/health", {method:"GET"}, 7000).then(function(r){
     if(!r.ok) throw new Error("http "+r.status);
     return r.json();
   }).then(function(data){
@@ -1923,15 +1916,14 @@ checkPaypalConnector();
    réseau — les vérifications de 60 s sont suspendues. Au retour au premier
    plan (visibilitychange), reprise immédiate : le cache de 5 minutes des
    abonnements évite tout appel si les données sont encore fraîches. */
-setInterval(function(){ if(!document.hidden) loadServerSubs(); }, 60000);
-setInterval(function(){ if(!document.hidden) checkPaypalConnector(); }, 60000);
+setInterval(function(){ if(!document.hidden){ loadServerSubs(); checkPaypalConnector(); } }, 60000);
 document.addEventListener("visibilitychange",function(){
   if(document.hidden) return;
   loadServerSubs();
   checkPaypalConnector();
 });
 var connRefreshBtn = $("connRefresh");
-if(connRefreshBtn) connRefreshBtn.addEventListener("click",function(){ loadServerSubs(true); checkPaypalConnector(); testGateway(true).catch(function(){}); toast("Connecteurs revérifiés"); });
+if(connRefreshBtn) connRefreshBtn.addEventListener("click",function(){ loadServerSubs(true); checkPaypalConnector(); testServer(true).catch(function(){}); toast("Connecteurs revérifiés"); });
 addMsg("Bonjour, et bienvenue dans le compte de gestion de The Fame Corporation. Business Ultimum gère ici les deux divisions : Fame Software (clients, projets, facturation et analyse mensuelle des abonnements) et R3R Production (artistes, projets et paiements rentrés manuellement, calculés mois par mois). Mode réel uniquement : aucune donnée d'exemple, aucune simulation — tout démarre à zéro. Demandez-moi le bilan des divisions, l'analyse des abonnements du mois ou le calcul des paiements R3R du mois.","omega");
 })();
 </script>
