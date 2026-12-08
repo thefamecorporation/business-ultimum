@@ -9,8 +9,14 @@
  * devis et factures, projets, abonnements, OMEGA AI) qui est bloquee tant
  * qu'aucun compte actif n'est VERIFIE COTE SERVEUR.
  *
- * - La boite de connexion s'ouvre AUTOMATIQUEMENT a l'ouverture de la page
- *   quand l'utilisateur n'est pas connecte / compte non verifie.
+ * - ACCUEIL NEUTRE (2026-12-08, Google Safe Browsing) : la boite de
+ *   connexion ne s'ouvre PLUS automatiquement a l'ouverture de la page.
+ *   Le visiteur anonyme voit d'abord l'accueil neutre (assets/bu-landing.js)
+ *   avec un bouton « Se connecter » ; le formulaire (assets/bu-login-form.js,
+ *   absent du HTML servi) est injecte dans la page seulement a ce clic,
+ *   puis la boite s'ouvre (window.BuGate.openLogin). Une session deja active
+ *   ouvre toujours l'application normalement, sans boite. Apres 1 h sans
+ *   utilisation, retour a l'accueil neutre (bouton « Se reconnecter »).
  * - Connexion obligatoire SANS SKIP : aucun bouton « Passer », « Skip »,
  *   « Continuer sans connexion » ou « Plus tard », ni aucun contournement.
  *   Fermer la boite la rouvre avec « Connexion requise ».
@@ -98,6 +104,38 @@
   var ACTIVITY_THROTTLE_MS = 30000;
   var lastActivityWrite = 0;
   var locked = true, verifiedOnce = false, overlay = null, pinSection = null, pinPlaceholder = null, reconnectMode = false, alreadyConnectedMode = false, autoLoggedOut = false;
+  var pinFormReady = false; // formulaire injecte + FamePin.init appele (une fois)
+
+  /* Accueil neutre (2026-12-08) : montre l'accueil, cache l'application
+     (#main reste masque : body.bu-locked + #main{display:none} dans
+     index.html) et cache la boite de connexion. */
+  function showLanding() {
+    locked = true;
+    hideOverlay();
+    document.body.classList.add("bu-locked");
+    document.body.classList.remove("bu-unlocked");
+    var l = $("bu-landing");
+    if (l) l.hidden = false;
+  }
+  function hideLanding() {
+    var l = $("bu-landing");
+    if (l) l.hidden = true;
+  }
+
+  /* Injecte le formulaire de connexion (absent du HTML servi) puis
+     initialise FamePin dessus, une seule fois. bu-boot.js a deja appele
+     FamePin.init au chargement, mais la section etait absente : l'appel
+     etait sans effet et doit etre rejoue ici. */
+  function ensurePinForm() {
+    if (pinFormReady) return !!$("fame-pin");
+    if (window.BuLoginForm && window.BuLoginForm.inject) { try { window.BuLoginForm.inject(); } catch (e) {} }
+    if (!$("fame-pin")) return false;
+    var pin = pinApi();
+    if (pin && pin.init) { try { pin.init({ app: APP }); } catch (e) {} }
+    pinFormReady = true;
+    wireLoginExtras();
+    return true;
+  }
 
   /* Phase 0.1 (2026-12-08) — sondage PIN allege : plus de minuteur fixe
      a 60 s vers le Worker (GET /api/pin/status). Onglet visible : la
@@ -468,6 +506,7 @@
   function lock(reason) {
     locked = true;
     document.body.classList.add("bu-locked");
+    document.body.classList.remove("bu-unlocked");
     buildOverlay();
     if (reason === "session-expired") {
       applyLabels("reconnect"); mountPinSection();
@@ -484,7 +523,9 @@
   function unlock() {
     locked = false;
     document.body.classList.remove("bu-locked");
+    document.body.classList.add("bu-unlocked");
     hideOverlay();
+    hideLanding();
     unmountPinSection();
     markHadSession();
     touchActivity(true);
@@ -509,13 +550,17 @@
     lsDel(LS_LAST_ACTIVITY);
     releaseClaim();
     try { if (pin && pin.logout) pin.logout(); } catch (e) {}
-    lock("session-expired");
+    showLanding(); // retour a l'accueil neutre (bouton « Se reconnecter »)
   }
 
   function verify(openIfLocked) {
     var pin = pinApi();
     if (!pin || !pin.isLoggedIn) return Promise.resolve("pending");
-    if (!pin.isLoggedIn()) { lock(hadSession() ? "session-expired" : "not-logged-in"); return Promise.resolve("need-login"); }
+    if (!pin.isLoggedIn()) {
+      if (openIfLocked) lock(hadSession() ? "session-expired" : "not-logged-in");
+      else showLanding(); // visiteur anonyme : accueil neutre, pas de boite
+      return Promise.resolve("need-login");
+    }
     var email = (pin.getEmail && pin.getEmail()) || "";
     /* Une seule connexion par compte (garde navigateur) : si un autre
        onglet vivant detient deja la place pour ce compte, on bloque ici,
@@ -560,10 +605,11 @@
     if (pin.isLoggedIn()) {
       if (sessionKeptExpired()) { autoLogoutExpired(); return; }
       verify(true);
-    } else if (hadSession()) {
-      lock("session-expired");
     } else {
-      verify(true);
+      /* Visiteur non connecte (jamais connecte ou session expiree) :
+         accueil neutre, sans boite. La boite n'apparait qu'apres le
+         clic sur « Se connecter » (BuGate.openLogin). */
+      showLanding();
     }
   }
 
@@ -585,8 +631,8 @@
       if (td && td.handleLogoutEvent()) { setTimeout(function () { verify(true); }, 400); return; } // appareil de confiance : la déconnexion est annulée, on revérifie
       clearSessionMarkers();
       releaseClaim();
-      if (autoLoggedOut) { autoLoggedOut = false; return; } // la boite de reconnexion est deja affichee
-      setTimeout(function () { verify(true); }, 400);
+      if (autoLoggedOut) { autoLoggedOut = false; return; } // l'accueil neutre est deja affiche
+      setTimeout(function () { showLanding(); }, 400);
     });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden || !verifiedOnce) return;
@@ -634,6 +680,19 @@
     });
     window.addEventListener("beforeunload", function () { releaseClaim(); });
   }
+  /* Ouverture de la connexion depuis l'accueil neutre (clic sur
+     « Se connecter ») : injecte le formulaire, initialise FamePin, puis
+     ouvre la boite via verify(true). Sans formulaire injectable, la boite
+     s'ouvre quand meme avec le message « serveur indisponible ». */
+  function openLoginFlow() {
+    buildOverlay();
+    if (!ensurePinForm()) { lock("server-down"); return; }
+    verify(true);
+    var email = $("fame-pin-email");
+    if (email) setTimeout(function () { try { email.focus(); } catch (e) {} }, 150);
+  }
+  window.BuGate = { openLogin: openLoginFlow, showLanding: showLanding };
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
