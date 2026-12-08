@@ -1,0 +1,29 @@
+{
+  "id": "business-ultimum",
+  "name": "Business Ultimum",
+  "category": "application",
+  "url": "https://thefamecorporation.github.io/business-ultimum/",
+  "tagline": {
+    "fr": "Business Ultimum — Executive OS.",
+    "en": "Business Ultimum — Executive OS."
+  },
+  "status": "en ligne",
+  "updatedAt": "2026-12-08T02:40:25Z",
+  "source": "Page en ligne vérifiée 8 déc. 2026 ; prix vérifiés déc. 2026",
+  "prices": [
+    {
+      "label": "Executive",
+      "price": "149 $ US/mois"
+    },
+    {
+      "label": "Enterprise",
+      "price": "499 $ US/mois"
+    }
+  ],
+  "releases": [],
+  "counts": {},
+  "links": {},
+  "generatedAt": "2026-12-08T03:15:00-05:00",
+  "dataPath": "assets/js/site-data.json",
+  "repo": "thefamecorporation/business-ultimum"
+}
