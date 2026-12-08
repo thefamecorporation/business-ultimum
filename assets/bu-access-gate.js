@@ -528,6 +528,11 @@
     hideLanding();
     unmountPinSection();
     markHadSession();
+    /* Vie privée (2026-12-08, fame-privacy-lockdown.js v1.0.0) : le compte
+       vérifié devient le seul propriétaire visible ; les données
+       personnelles d'autrui restent masquées / refusées, même pour le
+       compte créateur. */
+    try { if (window.FamePrivacyLockdown && window.FamePrivacyLockdown.setCurrentUser) window.FamePrivacyLockdown.setCurrentUser((pinApi() && pinApi().getEmail && pinApi().getEmail()) || ""); } catch (e) {}
     touchActivity(true);
     /* Confirmation de la place (course entre deux onglets ouverts en meme
        temps) : si un autre onglet a pris la place entre-temps, on
@@ -549,6 +554,7 @@
     autoLoggedOut = true;
     lsDel(LS_LAST_ACTIVITY);
     releaseClaim();
+    try { if (window.FamePrivacyLockdown && window.FamePrivacyLockdown.clearDecryptedCache) window.FamePrivacyLockdown.clearDecryptedCache(); } catch (e) {} // vie privée : aucune donnée déchiffrée ne survit à la déconnexion
     try { if (pin && pin.logout) pin.logout(); } catch (e) {}
     showLanding(); // retour a l'accueil neutre (bouton « Se reconnecter »)
   }
