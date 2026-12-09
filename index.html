@@ -41,6 +41,7 @@
 .fame-pin{border:1px solid var(--line,#ccc);border-radius:12px;padding:16px 18px;margin:16px 0;background:var(--panel,#fff);color:var(--ink,#111)}
 .fame-pin-title{font-size:1.05rem;margin:0 0 8px}
 .fame-pin-lede{margin:0 0 12px;font-size:.92rem;color:var(--muted,#555)}
+.fame-pin-product{margin:0 0 12px;font-size:.85rem;color:var(--muted,#555)}
 .fame-pin-note{font-size:.85rem;color:var(--muted,#555);margin:8px 0 0}
 .fame-pin-panel{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#ccc)}
 .fame-pin-subtitle{font-size:.95rem;margin:0 0 8px}
@@ -51,6 +52,23 @@
 .fame-pin-btn-primary{background:var(--ink,#111);color:var(--bg,#fff);border-color:var(--ink,#111)}
 .fame-pin-btn:disabled{opacity:.55;cursor:wait}
 .fame-pin-btn-small{padding:6px 12px;font-size:.85rem}
+.fame-pin-btn-ghost{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:2px}
+#bu-code{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.bu-code-title{font-family:Georgia,'Times New Roman',Times,serif;font-size:1.1rem;margin:0 0 6px}
+.bu-code-lede{color:var(--muted);margin:0 0 10px}
+.bu-code-line{font-family:Georgia,'Times New Roman',Times,serif;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;border:1px solid #0B6B4F;border-radius:10px}
+.bu-code-line .mono{font-size:1.15rem;letter-spacing:.08em}
+.bu-code-copy{min-height:36px;padding:6px 14px}
+.bu-code-search label{display:block;font-weight:700;margin:0 0 6px}
+.bu-code-search-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.bu-code-search-row input{margin-bottom:0;max-width:220px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em}
+.bu-code-search-row .btn{min-height:44px}
+.bu-code-result-card{margin-top:12px;padding:12px 14px;border:1px solid #0B6B4F;border-radius:10px;background:var(--accent-soft);font-family:Georgia,'Times New Roman',Times,serif}
+.bu-code-result-card b{display:block;font-size:1.05rem}
+.bu-code-result-card .bu-code-result-code{display:block;margin-top:2px}
+.bu-code-result-card .fame-pin-note{margin-top:8px}
+.bu-code-result-card .btn{margin-top:10px;min-height:36px;padding:6px 14px}
+.bu-code-error{margin-top:12px;color:var(--danger)}
 .fame-pin-status{margin:12px 0 0;font-size:.92rem}
 .fame-pin-status.error{color:#b3261e}
 .fame-pin-group{display:flex;gap:6px;margin-bottom:10px}
@@ -71,7 +89,7 @@
 .fame-pin-pinrow .fame-pin-input{text-align:center;letter-spacing:.25em}
 .fame-pin-stay{display:flex;align-items:center;gap:8px;font-size:.88rem;margin:0 0 12px;cursor:pointer}
 .fame-pin-stay input{width:16px;height:16px;accent-color:var(--accent,#0B6B4F)}
-.fame-pin-sep{border-top:1px solid var(--line,#ccc);margin:12px 0 0}
+.fame-login-sep{border-top:1px solid var(--line,#ccc);margin:12px 0 0}
 .fame-pin-create-toggle{width:100%;margin-top:12px}
 .fame-pin-actions .fame-pin-btn-primary{width:100%;justify-content:center}
 /* Accueil neutre sans connexion (2026-12-08, Safe Browsing) : la page
@@ -108,6 +126,17 @@ body.bu-unlocked #bu-landing{display:none}
 <div class="card">
 <h2 class="ptitle">Mon compte</h2>
 <div id="mon-compte-body"><p class="lede">Connectez-vous pour voir votre compte.</p><p><a class="btn" href="#fame-pin">Aller à la connexion (PIN)</a></p><p class="fame-pin-note">Données locales non vérifiées — aucun appel serveur, chiffres lus uniquement dans ce navigateur.</p></div>
+<div id="bu-code">
+<h3 class="bu-code-title"><span data-fr="Mon code identifiant" data-en="My ID code">Mon code identifiant</span></h3>
+<p class="bu-code-lede"><span data-fr="Un seul code à 10 chiffres pour votre compte, le même sur les 7 applications Fame Software." data-en="One 10-digit code for your account, the same across all 7 Fame Software applications.">Un seul code à 10 chiffres pour votre compte, le même sur les 7 applications Fame Software.</span></p>
+<p id="bu-my-code" class="bu-code-line" hidden><span data-fr="Votre code : " data-en="Your code: ">Votre code : </span><b id="bu-my-code-val" class="mono">—</b><button type="button" id="bu-my-code-copy" class="btn secondary bu-code-copy"><span data-fr="Copier" data-en="Copy">Copier</span></button></p>
+<div class="bu-code-search">
+<label for="bu-code-input"><span data-fr="Rechercher un compte par son code à 10 chiffres" data-en="Find an account by its 10-digit code">Rechercher un compte par son code à 10 chiffres</span></label>
+<div class="bu-code-search-row"><input id="bu-code-input" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]{10}" maxlength="10" placeholder="1234567890" aria-describedby="bu-code-hint"><button type="button" id="bu-code-search" class="btn"><span data-fr="Rechercher" data-en="Search">Rechercher</span></button></div>
+<p id="bu-code-hint" class="fame-pin-note"><span data-fr="Seuls le nom affiché et le code sont visibles — ni courriel, ni téléphone." data-en="Only the display name and code are shown — no email, no phone number.">Seuls le nom affiché et le code sont visibles — ni courriel, ni téléphone.</span></p>
+<div id="bu-code-result" role="status" aria-live="polite"></div>
+</div>
+</div>
 </div>
 </section>
 <!-- R44 : Mon compte + démarrage externalisés dans assets/bu-boot.js (defer) -->
@@ -120,7 +149,7 @@ body.bu-unlocked #bu-landing{display:none}
 <script src="assets/bu-login-form.js" defer></script>
 <script src="assets/js/fame-privacy-lockdown.js" defer></script>
 <script src="assets/bu-access-gate.js" defer></script>
-<script src="assets/bu-landing.js" defer></script><script>window.OMEGA_ASSISTANT_CONFIG = {app:"business-ultimum", appName:"Business Ultimum", color:"#0B6B4F", topics:["gérer mon entreprise","les factures","mes clients","les rapports"], quick:["Comment créer une facture ?","Comment ajouter un client ?","Comment lire mes rapports ?"]};</script>
+<script src="assets/bu-landing.js" defer></script><script src="assets/bu-code.js" defer></script><script>window.OMEGA_ASSISTANT_CONFIG = {app:"business-ultimum", appName:"Business Ultimum", color:"#0B6B4F", topics:["gérer mon entreprise","les factures","mes clients","les rapports"], quick:["Comment créer une facture ?","Comment ajouter un client ?","Comment lire mes rapports ?"]};</script>
 <script src="assets/omega-assistant.js"></script>
 <!-- Visiteurs des 16 sites — FameVisitors v1.0.0 (comptage local, aucune donnée personnelle) -->
 <script>window.FAME_VISITORS_SITE = "business-ultimum";</script>
