@@ -1,4 +1,4 @@
-/* Business Ultimum — code identifiant central (v1.3.57, staging).
+/* Business Ultimum — code identifiant central (v1.3.64, en ligne).
  *
  * Chaque compte Fame Software possède un code à 10 chiffres
  * (1000000000-9999999999), unique et persistant, attribué par le serveur

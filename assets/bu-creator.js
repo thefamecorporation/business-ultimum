@@ -1,4 +1,4 @@
-/* Business Ultimum — fiche client (v1.3.57, staging).
+/* Business Ultimum — fiche client (v1.3.64, en ligne).
  *
  * Affiche la fiche du client connecté lui-même dans la section
  * « Mon compte » (#mon-compte), juste après le bloc #bu-code — jamais dans
