@@ -69,6 +69,30 @@
 .bu-code-result-card .fame-pin-note{margin-top:8px}
 .bu-code-result-card .btn{margin-top:10px;min-height:36px;padding:6px 14px}
 .bu-code-error{margin-top:12px;color:var(--danger)}
+#bu-creator{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.bu-creator-title{font-family:Georgia,'Times New Roman',Times,serif;font-size:1.1rem;margin:0 0 6px}
+.bu-creator-card{padding:12px 14px;border:1px solid #0B6B4F;border-radius:10px;background:var(--accent-soft);font-family:Georgia,'Times New Roman',Times,serif}
+.bu-creator-name{margin:0 0 8px;font-size:1.05rem}
+.bu-creator-handle{margin:0 0 8px}
+.bu-creator-email{margin:0 0 8px}
+.bu-creator-badge-line{margin:0 0 8px}
+.bu-creator-badge-line .bu-creator-badge{margin-left:0}
+.bu-creator-badge{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:2px 10px;border:1px solid #0B6B4F;border-radius:999px;background:#fff;font-size:.85rem;font-weight:700;vertical-align:middle}
+.bu-creator-badge[hidden]{display:none}
+.bu-creator-badge-dot{width:10px;height:10px;background:#6ec1e4;border:1px solid #3a8fb5;transform:rotate(45deg);display:inline-block}
+.bu-creator-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.bu-creator-line .mono{font-size:1.15rem;letter-spacing:.08em}
+.bu-creator-profile{margin:0 0 8px}
+.bu-creator-note{margin:0}
+.bu-creator-apps{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.bu-creator-apps-title{font-family:Georgia,'Times New Roman',Times,serif;font-size:1rem;margin:0 0 4px}
+.bu-creator-apps-list{list-style:none;margin:0;padding:0}
+.bu-creator-app{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}
+.bu-creator-app:first-child{border-top:0}
+.bu-creator-app-name{min-width:150px}
+.bu-creator-app-status{color:var(--muted)}
+.bu-creator-app-plan{margin-left:auto;font-weight:700}
+.bu-creator-app-unavailable,.bu-creator-apps-unavailable{color:var(--muted)}
 .fame-pin-status{margin:12px 0 0;font-size:.92rem}
 .fame-pin-status.error{color:#b3261e}
 .fame-pin-group{display:flex;gap:6px;margin-bottom:10px}
@@ -137,6 +161,22 @@ body.bu-unlocked #bu-landing{display:none}
 <div id="bu-code-result" role="status" aria-live="polite"></div>
 </div>
 </div>
+<div id="bu-creator" hidden>
+<h3 class="bu-creator-title"><span data-fr="Fiche client" data-en="Client Card">Fiche client</span></h3>
+<div class="bu-creator-card">
+<p class="bu-creator-name"><b id="bu-creator-name">—</b></p>
+<p class="bu-creator-handle"><span data-fr="Identifiant @ : " data-en="@ handle: ">Identifiant @ : </span><b id="bu-creator-handle">—</b></p>
+<p class="bu-creator-line"><span data-fr="Code : " data-en="Code: ">Code : </span><b id="bu-creator-code" class="mono">—</b><button type="button" id="bu-creator-copy" class="btn secondary bu-code-copy"><span data-fr="Copier" data-en="Copy">Copier</span></button></p>
+<p class="bu-creator-email"><span data-fr="Courriel : " data-en="Email: ">Courriel : </span><b id="bu-creator-email">—</b></p>
+<p class="bu-creator-badge-line"><span id="bu-creator-badge" class="bu-creator-badge" hidden><span class="bu-creator-badge-dot" aria-hidden="true"></span><span id="bu-creator-badge-label">Créateur — Diamant</span></span></p>
+<p class="bu-creator-profile"><a id="bu-creator-profile" href="https://thefamecorporation.github.io/xchange/profils.html" target="_blank" rel="noopener"><span data-fr="Voir le profil" data-en="View profile">Voir le profil</span></a></p>
+<p class="bu-creator-note fame-pin-note"><span data-fr="Code identifiant — le même sur les 7 applications." data-en="ID code — the same across all 7 applications.">Code identifiant — le même sur les 7 applications.</span></p>
+<div class="bu-creator-apps">
+<h4 class="bu-creator-apps-title"><span data-fr="Compte sur les 7 applications" data-en="Account across the 7 applications">Compte sur les 7 applications</span></h4>
+<ul id="bu-creator-apps" class="bu-creator-apps-list"></ul>
+</div>
+</div>
+</div>
 </div>
 </section>
 <!-- R44 : Mon compte + démarrage externalisés dans assets/bu-boot.js (defer) -->
@@ -150,6 +190,7 @@ body.bu-unlocked #bu-landing{display:none}
 <script src="assets/js/fame-privacy-lockdown.js" defer></script>
 <script src="assets/bu-access-gate.js" defer></script>
 <script src="assets/bu-landing.js" defer></script><script src="assets/bu-code.js" defer></script><script>window.OMEGA_ASSISTANT_CONFIG = {app:"business-ultimum", appName:"Business Ultimum", color:"#0B6B4F", topics:["gérer mon entreprise","les factures","mes clients","les rapports"], quick:["Comment créer une facture ?","Comment ajouter un client ?","Comment lire mes rapports ?"]};</script>
+<script src="assets/bu-creator.js" defer></script>
 <script src="assets/omega-assistant.js"></script>
 <!-- Visiteurs des 16 sites — FameVisitors v1.0.0 (comptage local, aucune donnée personnelle) -->
 <script>window.FAME_VISITORS_SITE = "business-ultimum";</script>
