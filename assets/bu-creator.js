@@ -52,6 +52,8 @@
  * désactivé si l'endpoint est injoignable ou répond 401 / 404 / 503.
  * FR + EN : data-fr/data-en dans le HTML (appliqués par bu-landing.js),
  * t() ici pour les textes générés en JavaScript.
+ * Pied daté + barre bleue (carte de référence JPG) rendus en bas de
+ * la fiche par ensureCardFooter() (textes fixes, FR/EN via t()).
  */
 (function () {
   'use strict';
@@ -171,6 +173,36 @@
     appsEl.appendChild(li);
   }
 
+  /* --- Pied daté + barre bleue (carte de référence JPG) ---
+   * Pied : « Plan: Unlimited Free — Activated — December 9, 2026 ».
+   * Barre bleue : « The Fame Corporation • December 9, 2026 » /
+   * « One account • One @ • One code ». Textes fixes d'interface
+   * (date de la carte de référence) ; aucune donnée d'identité —
+   * l'identité vient toujours uniquement de GET /api/account/me/card.
+   * Créé une seule fois, rattaché à la fiche (masqué avec elle) ;
+   * le texte est reposé à chaque rendu (changement de langue). */
+  function ensureCardFooter() {
+    if (!card) return;
+    var f = document.getElementById('bu-creator-footer');
+    if (!f) {
+      f = document.createElement('div');
+      f.id = 'bu-creator-footer';
+      f.className = 'bu-creator-footer';
+      f.innerHTML = '<p class="bu-creator-footer-plan" id="bu-creator-footer-plan"></p>'
+        + '<div class="bu-creator-footer-bar" style="background:#1e50c8;color:#ffffff;text-align:center;padding:8px 10px;">'
+        + '<div class="bu-creator-footer-bar-line" id="bu-creator-footer-bar1"></div>'
+        + '<div class="bu-creator-footer-bar-line" id="bu-creator-footer-bar2"></div>'
+        + '</div>';
+      card.appendChild(f);
+    }
+    var plan = document.getElementById('bu-creator-footer-plan');
+    var bar1 = document.getElementById('bu-creator-footer-bar1');
+    var bar2 = document.getElementById('bu-creator-footer-bar2');
+    if (plan) plan.textContent = t('Plan : Illimité gratuit — Activé — 9 décembre 2026', 'Plan: Unlimited Free — Activated — December 9, 2026');
+    if (bar1) bar1.textContent = t('The Fame Corporation • 9 décembre 2026', 'The Fame Corporation • December 9, 2026');
+    if (bar2) bar2.textContent = t('Un compte • Un @ • Un code', 'One account • One @ • One code');
+  }
+
   // Une ligne par appli (ordre fixe) : compte ouvert oui/non + forfait.
   // Entrée absente ou mal formée -> ligne « Indisponible pour le moment »
   // (données réelles seulement, rien d'inventé).
@@ -235,6 +267,7 @@
     if (copyBtn) copyBtn.disabled = false;
     if (profileLink) profileLink.setAttribute('href', PROFILE_URL);
     renderApps(d.apps);
+    ensureCardFooter();
   }
 
   function showCardUnavailable(force) {
@@ -254,6 +287,7 @@
     if (codeEl) codeEl.textContent = t('Indisponible pour le moment', 'Unavailable right now');
     if (copyBtn) copyBtn.disabled = true;
     renderAppsUnavailable();
+    ensureCardFooter();
   }
 
   function hideCard() {
