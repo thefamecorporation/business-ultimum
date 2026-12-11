@@ -186,6 +186,9 @@ body.bu-unlocked #bu-landing{display:none}
 }
 @media (min-width:1600px){.wrap{max-width:1680px !important}}
 </style>
+<!-- optimisation-ultime-v2: preconnect serveur (additif, retrait = live exact) -->
+<link rel="preconnect" href="https://fame-server.thastevefame.workers.dev" crossorigin>
+<link rel="dns-prefetch" href="https://fame-server.thastevefame.workers.dev">
 </head><body><div id="bu-landing">
 <button type="button" id="bu-lang-toggle" class="bu-landing-lang" aria-label="Switch to English">EN</button>
 <p class="bu-landing-brand">Fame Software</p>
@@ -260,7 +263,6 @@ body.bu-unlocked #bu-landing{display:none}
 </script>
 <a class="bunker-badge" data-bunker-badge href="https://thefamecorporation.github.io/famesoftware#buy-bunker">
   <span class="bunker-badge-line">PROTOCOLE BUNKER v4 | ENCRYPTION: AES-512-QUANTUM</span>
-  <span class="bunker-badge-sub">Moteur: ML-KEM-1024 + ML-DSA-87 + AES-256-GCM + PBKDF2</span>
 </a>
 <script src="assets/interface-complete.js" defer></script><!-- Empreinte (WebAuthn) — Steve 2026-12-11, modele OMEGA AI. Section technique masquee : l'option Empreinte de la boite de connexion V5 declenche FameWebAuthn.login(). -->
 <style>#fame-webauthn{background:#000000;color:#ffffff;display:none!important;}#fame-webauthn input{background:#000000;color:#ffffff;border:1px solid #ffffff;}#fame-webauthn button{background:#000000;color:#ffffff;border:1px solid #ffffff;font-family:inherit;}</style>
