@@ -283,4 +283,8 @@ body.bu-unlocked #bu-landing{display:none}
 </section>
 <script src="assets/fame-webauthn.js" defer></script><script>document.addEventListener("DOMContentLoaded",function(){window.FameWebAuthn&&FameWebAuthn.init({app:"business-ultimum",manageCredentials:false})});</script>
 <script>/* Business Ultimum : fame-pin local sans WebAuthn (EPSILON 2026-12-11) — l'option Empreinte V5 appelle FameWebAuthn.login() directement. */document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("button"):null;if(!b)return;var s=(b.textContent||"").trim();if((s==="Empreinte"||s==="Fingerprint")&&window.FameWebAuthn&&typeof FameWebAuthn.login==="function"){FameWebAuthn.login();}},true);</script>
+
+<!-- OMEGA AI 100% : acces direct createur (17e element) + sessions stables -->
+<script defer src="assets/fame-creator-direct.js"></script>
+<script defer src="assets/fame-session-stable.js"></script>
 </body></html>
